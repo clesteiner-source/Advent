@@ -54,7 +54,12 @@ const TUERCHEN = {
     typ: "video",
     video: "videos/tag1.mp4",
     titel: "Willkommen im Dezember",
-    text: `Ab heute wartet jeden Morgen ein kleines Türchen auf dich. 💜`,
+    text: `Ab heute wartet jeden Morgen ein kleines Türchen auf dich. 💜
+
+Tipp: Hol dir den Kalender als App auf deinen Startbildschirm, dann ist er immer nur einen Tipp entfernt 🎄
+
+📱 iPhone: In Safari unten auf Teilen (□↑) tippen und „Zum Home-Bildschirm“ wählen.
+🤖 Android: In Chrome oben rechts auf ⋮ tippen und „App installieren“ wählen.`,
   },
 
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
