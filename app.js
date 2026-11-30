@@ -116,12 +116,12 @@
       void tuer.offsetWidth;
       tuer.classList.add("wackeln");
       const n = tageBis(tag);
-      toast(n === 1 ? `Noch 1 Tag bis Türchen ${tag} ✨` : `Geduld! Noch ${n} Tage bis Türchen ${tag} ✨`);
+      toast(n === 1 ? `Noch 1 Tag bis Türchen ${tag} 💜` : `Geduld! Noch ${n} Tage bis Türchen ${tag} 💜`);
       return;
     }
     const inhalt = TUERCHEN[tag];
     if (!inhalt) {
-      toast("Hier wird noch gebastelt… schau später nochmal vorbei 💛");
+      toast("Hier wird noch gebastelt… schau später nochmal vorbei 💜");
       return;
     }
     if (zoomLaeuft) return;
@@ -155,26 +155,33 @@
       if (reduziert) { fertig(); return; }
       zoomLaeuft = true;
       setTimeout(() => {
+        // Teure Effekte (Unschärfe, Schnee) während des Zooms aussetzen
+        document.body.classList.add("zoomt");
+        schnee.pausieren();
         const r = tuer.getBoundingClientRect();
         const a = appEl.getBoundingClientRect();
         appEl.style.transformOrigin = `${r.left + r.width / 2 - a.left}px ${r.top + r.height / 2 - a.top}px`;
         portal.className = "portal" + (dunkel ? " dunkel" : "");
         portal.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;`;
         portal.hidden = false;
-        void portal.offsetWidth;
         const sx = innerWidth / r.width, sy = innerHeight / r.height;
-        portal.style.transform = `translate(${-r.left}px, ${-r.top}px) scale(${sx}, ${sy})`;
-        portal.classList.add("gross");
-        appEl.classList.add("reinzoom");
+        // Zwei Frames warten, damit der Browser die Ebenen vorbereitet hat
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          portal.style.transform = `translate(${-r.left}px, ${-r.top}px) scale(${sx}, ${sy})`;
+          portal.classList.add("gross");
+          appEl.classList.add("reinzoom");
+        }));
         setTimeout(() => {
           // Kalender unsichtbar hinter dem Portal zurücksetzen
           appEl.classList.add("ohne-uebergang");
           appEl.classList.remove("reinzoom");
           void appEl.offsetWidth;
           appEl.classList.remove("ohne-uebergang");
+          document.body.classList.remove("zoomt");
+          schnee.weiter();
           zoomLaeuft = false;
           fertig();
-        }, ZOOM_MS);
+        }, ZOOM_MS + 40);
       }, verzoegerung);
     });
   }
@@ -325,12 +332,12 @@
     const nachEnde = jetzt >= new Date(KALENDER_JAHR, 11, 25);
     if (vorStart) {
       const n = tageBis(1);
-      u.textContent = n <= 1 ? "Morgen geht's los mit dem ersten Türchen ✨" : `Noch ${n} Tage bis zum ersten Türchen`;
+      u.textContent = n <= 1 ? "Morgen geht's los mit dem ersten Türchen 💜" : `Noch ${n} Tage bis zum ersten Türchen`;
     } else if (nachEnde) {
-      u.textContent = "Frohe Weihnachten ❤";
+      u.textContent = "Frohe Weihnachten 💜";
     } else {
       const t = jetzt.getDate();
-      u.textContent = offen.has(t) ? "Bis morgen! Das nächste Türchen wartet schon." : `Heute ist Türchen ${t} dran ✨`;
+      u.textContent = offen.has(t) ? "Bis morgen! Das nächste Türchen wartet schon." : `Heute ist Türchen ${t} dran 💜`;
     }
   }
 
@@ -458,7 +465,11 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) cancelAnimationFrame(frame); else if (aktiv) zeichnen();
     });
-    return { setAktiv };
+    return {
+      setAktiv,
+      pausieren() { cancelAnimationFrame(frame); ctx.clearRect(0, 0, b, h); },
+      weiter() { cancelAnimationFrame(frame); if (aktiv && !document.hidden) zeichnen(); },
+    };
   })();
 
   // ---------- Zoom-Sound (wird im Browser erzeugt, keine Datei nötig) ----------

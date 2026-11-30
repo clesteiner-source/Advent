@@ -223,7 +223,11 @@ body[data-theme="foto"] .start {
 @keyframes start-puls { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 
 /* ============ Zoom ins Türchen ============ */
-.app { transition: transform .8s cubic-bezier(.7, 0, .3, 1), opacity .8s ease-in; will-change: transform; }
+.app { transition: transform .8s cubic-bezier(.7, 0, .3, 1), opacity .8s ease-in; }
+body.zoomt .app { will-change: transform, opacity; }
+body.zoomt .tuer-front, body.zoomt .icon-btn { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+body.zoomt .tuer.heute .tuer-front, body.zoomt .tuer.heute::after { animation: none !important; }
+body.zoomt .portal { will-change: transform, opacity; }
 .app.reinzoom { transform: scale(5); opacity: 0; }
 .app.ohne-uebergang { transition: none; }
 .app.rauszoom { animation: rauszoom .65s cubic-bezier(.2, .8, .3, 1); }
@@ -232,8 +236,7 @@ body[data-theme="foto"] .start {
   position: fixed; z-index: 30; pointer-events: none;
   transform-origin: 0 0; border-radius: 10px;
   background: var(--karte-bg);
-  box-shadow: 0 0 40px rgba(255, 255, 255, .35);
-  transition: transform .8s cubic-bezier(.7, 0, .3, 1), border-radius .8s ease, opacity .45s ease;
+  transition: transform .8s cubic-bezier(.7, 0, .3, 1), opacity .45s ease;
 }
 .portal { opacity: 0; }
 .portal.dunkel { background: #000; }
