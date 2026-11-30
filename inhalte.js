@@ -22,6 +22,10 @@ const MUSIK_START = 16;
 // Bei "Stille Nacht" kommt ab Sekunde 170 nur noch Ausklang und Stille.
 const MUSIK_ENDE = 169;
 
+// Wie laut die Musik während eines Videos weiterläuft,
+// in Prozent der normalen Lautstärke (0 = aus, 100 = gar nicht leiser).
+const MUSIK_BEI_VIDEO = 50;
+
 // Sound beim Öffnen eines Türchens (MP3 in den Ordner "sounds" legen).
 // Fehlt die Datei, wird ein eingebauter Zoom-Sound gespielt.
 const TUER_SOUND = "sounds/tuer.mp3";

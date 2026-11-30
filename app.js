@@ -541,7 +541,9 @@
     const knopf = $("#musik-btn");
     const schalter = $("#musik-schalter");
     const zeile = $("#musik-zeile");
-    const NORMAL = 0.35, LEISE = 0.08;
+    const NORMAL = 0.35;
+    const PROZENT = typeof MUSIK_BEI_VIDEO === "number" ? Math.min(100, Math.max(0, MUSIK_BEI_VIDEO)) : 25;
+    const LEISE = NORMAL * PROZENT / 100;
     let audio = null, gain = null, ziel = NORMAL, fadeTimer = null, pauseTimer = null;
 
     function anzeigen(sichtbar) { knopf.hidden = !sichtbar; zeile.hidden = !sichtbar; }
