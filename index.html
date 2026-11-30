@@ -39,6 +39,15 @@
     <p class="testmodus" id="testmodus" hidden>Testmodus: alle Türchen sind offen</p>
   </main>
 
+  <div class="portal" id="portal" hidden></div>
+
+  <div class="vollbild" id="vollbild" hidden>
+    <video id="vollbild-video" playsinline webkit-playsinline preload="auto"></video>
+    <button class="vollbild-zu" id="vollbild-zu" type="button" aria-label="Video schließen">×</button>
+    <button class="btn vollbild-ton" id="vollbild-ton" type="button" hidden>🔊 Ton an</button>
+    <div class="vollbild-leiste"><div class="vollbild-balken" id="vollbild-balken"></div></div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <div class="overlay" id="tuerchen-overlay" hidden>

@@ -124,34 +124,151 @@
       toast("Hier wird noch gebastelt… schau später nochmal vorbei 💛");
       return;
     }
-    if (tuer.classList.contains("offen")) {
-      ton.zoom();
-      karteZeigen(tag, inhalt);
-    } else {
-      ton.zoom();
+    if (zoomLaeuft) return;
+    const ersteMal = !tuer.classList.contains("offen");
+    ton.zoom();
+    if (ersteMal) {
       innenFuellen(tuer, tag);
       tuer.classList.add("offen");
       offen.add(tag);
       schreib(SPEICHER.offen, [...offen]);
       untertitelSetzen();
-      setTimeout(() => karteZeigen(tag, inhalt), reduziert ? 0 : 650);
     }
+    const istVideo = !!inhalt.video;
+    if (istVideo) vollbildVorbereiten(inhalt);
+    // Beim ersten Mal erst die Tür aufgehen lassen, dann reinzoomen
+    reinZoomen(tuer, ersteMal ? 550 : 60, istVideo).then(() => {
+      if (istVideo) vollbildStarten(tag, inhalt);
+      else karteZeigen(tag, inhalt);
+      portalAusblenden();
+    });
   }
 
-  // ---------- Inhalt anzeigen ----------
+  // ---------- Zoom ins Türchen (Kamera fliegt hinein) ----------
+  let zoomLaeuft = false;
+  const portal = $("#portal");
+  const appEl = $("#app");
+  const ZOOM_MS = 800;
+
+  function reinZoomen(tuer, verzoegerung, dunkel) {
+    return new Promise((fertig) => {
+      if (reduziert) { fertig(); return; }
+      zoomLaeuft = true;
+      setTimeout(() => {
+        const r = tuer.getBoundingClientRect();
+        const a = appEl.getBoundingClientRect();
+        appEl.style.transformOrigin = `${r.left + r.width / 2 - a.left}px ${r.top + r.height / 2 - a.top}px`;
+        portal.className = "portal" + (dunkel ? " dunkel" : "");
+        portal.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;`;
+        portal.hidden = false;
+        void portal.offsetWidth;
+        const sx = innerWidth / r.width, sy = innerHeight / r.height;
+        portal.style.transform = `translate(${-r.left}px, ${-r.top}px) scale(${sx}, ${sy})`;
+        portal.classList.add("gross");
+        appEl.classList.add("reinzoom");
+        setTimeout(() => {
+          // Kalender unsichtbar hinter dem Portal zurücksetzen
+          appEl.classList.add("ohne-uebergang");
+          appEl.classList.remove("reinzoom");
+          void appEl.offsetWidth;
+          appEl.classList.remove("ohne-uebergang");
+          zoomLaeuft = false;
+          fertig();
+        }, ZOOM_MS);
+      }, verzoegerung);
+    });
+  }
+
+  function portalAusblenden() {
+    if (portal.hidden) return;
+    portal.classList.add("weg");
+    setTimeout(() => { portal.hidden = true; portal.className = "portal"; portal.style.cssText = ""; }, 450);
+  }
+
+  function rausZoomen() {
+    if (reduziert) return;
+    appEl.classList.remove("rauszoom");
+    void appEl.offsetWidth;
+    appEl.classList.add("rauszoom");
+    setTimeout(() => appEl.classList.remove("rauszoom"), 700);
+  }
+
+  // ---------- Video im Vollbild ----------
+  const vb = $("#vollbild");
+  const vbVideo = $("#vollbild-video");
+  const vbTon = $("#vollbild-ton");
+  const vbBalken = $("#vollbild-balken");
+  let vbAktiv = false, vbTag = null, vbInhalt = null;
+
+  function vollbildVorbereiten(i) {
+    vbAktiv = false;
+    const ziel = new URL(i.video, location.href).href;
+    if (vbVideo.src !== ziel) vbVideo.src = i.video;
+    if (i.vorschaubild) vbVideo.poster = i.vorschaubild; else vbVideo.removeAttribute("poster");
+    vbVideo.muted = false;
+    vbVideo.volume = 0;
+    // Noch während des Antippens einmal anspielen: so erlaubt auch das iPhone später den Ton
+    vbVideo.play().then(() => {
+      if (!vbAktiv) { vbVideo.pause(); vbVideo.currentTime = 0; }
+    }).catch(() => {});
+  }
+
+  function vollbildStarten(tag, i) {
+    vbTag = tag; vbInhalt = i; vbAktiv = true;
+    vbBalken.style.width = "0%";
+    vbTon.hidden = true;
+    vb.classList.remove("weg");
+    vb.hidden = false;
+    try {
+      const d = document.documentElement;
+      const p = d.requestFullscreen ? d.requestFullscreen({ navigationUI: "hide" }) : null;
+      if (p) p.catch(() => {});
+    } catch {}
+    try { vbVideo.currentTime = 0; } catch {}
+    vbVideo.volume = 1;
+    vbVideo.muted = false;
+    musik.leise();
+    vbVideo.play().catch(() => {
+      // Browser blockiert Ton: stumm starten und Knopf anbieten
+      vbVideo.muted = true;
+      vbVideo.play().catch(() => {});
+      vbTon.hidden = false;
+    });
+  }
+
+  function vollbildBeenden() {
+    if (!vbAktiv) return;
+    vbAktiv = false;
+    vbVideo.pause();
+    musik.laut();
+    try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {}
+    vb.classList.add("weg");
+    setTimeout(() => { vb.hidden = true; }, 450);
+    if (vbInhalt.titel || vbInhalt.text) karteZeigen(vbTag, vbInhalt);
+    else rausZoomen();
+  }
+
+  vbVideo.addEventListener("ended", vollbildBeenden);
+  vbVideo.addEventListener("timeupdate", () => {
+    if (vbVideo.duration) vbBalken.style.width = `${(vbVideo.currentTime / vbVideo.duration) * 100}%`;
+  });
+  vbVideo.addEventListener("click", () => { vbVideo.paused ? vbVideo.play().catch(() => {}) : vbVideo.pause(); });
+  $("#vollbild-zu").addEventListener("click", vollbildBeenden);
+  vbTon.addEventListener("click", () => { vbVideo.muted = false; vbTon.hidden = true; });
+
+  // ---------- Textfeld anzeigen ----------
   function karteZeigen(tag, i) {
     const c = $("#karte-inhalt");
     c.innerHTML = "";
     const teile = [el("p", { class: "tag-label", text: `${tag}. Dezember` })];
-    let video = null;
     if (i.video) {
-      video = el("video", { src: i.video, controls: "", playsinline: "", preload: "auto" });
-      video.playsInline = true;
-      if (i.vorschaubild) video.setAttribute("poster", i.vorschaubild);
-      video.addEventListener("play", () => musik.pausieren());
-      video.addEventListener("pause", () => musik.fortsetzen());
-      video.addEventListener("ended", () => musik.fortsetzen());
-      teile.push(el("div", { class: "video-box" }, video));
+      const nochmal = el("button", { class: "btn btn-leise nochmal", type: "button", text: "▶ Video nochmal ansehen" });
+      nochmal.addEventListener("click", () => {
+        $("#tuerchen-overlay").hidden = true;
+        vollbildVorbereiten(i);
+        vollbildStarten(tag, i);
+      });
+      teile.push(nochmal);
     } else if (i.bild) {
       teile.push(el("img", { src: i.bild, alt: i.titel || "", loading: "lazy" }));
     }
@@ -174,19 +291,6 @@
     }
     c.append(...teile);
     overlayOeffnen("#tuerchen-overlay");
-    if (video) videoStarten(video);
-  }
-
-  function videoStarten(v) {
-    v.muted = false;
-    v.play().catch(() => {
-      // Browser blockiert Ton ohne direkten Tipp: stumm starten + Knopf anbieten
-      v.muted = true;
-      v.play().catch(() => {});
-      const knopf = el("button", { class: "btn ton-an", type: "button", text: "🔊 Ton an" });
-      knopf.addEventListener("click", () => { v.muted = false; v.play().catch(() => {}); knopf.remove(); });
-      v.parentElement.append(knopf);
-    });
   }
 
   // ---------- Overlays ----------
@@ -198,16 +302,20 @@
     o.querySelector(".schliessen").focus();
   }
   function overlaysSchliessen() {
-    document.querySelectorAll(".overlay video").forEach((v) => v.pause());
+    const warTuerchen = !$("#tuerchen-overlay").hidden;
     document.querySelectorAll(".overlay").forEach((o) => (o.hidden = true));
-    if (letzterFokus) letzterFokus.focus();
+    if (warTuerchen) rausZoomen();
+    if (letzterFokus) letzterFokus.focus({ preventScroll: true });
   }
   document.querySelectorAll(".overlay").forEach((o) => {
     o.addEventListener("click", (e) => {
       if (e.target === o || e.target.closest("[data-schliessen]")) overlaysSchliessen();
     });
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") overlaysSchliessen(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (vbAktiv) vollbildBeenden(); else overlaysSchliessen();
+  });
 
   // ---------- Untertitel ----------
   function untertitelSetzen() {
@@ -427,37 +535,68 @@
   })();
 
   // ---------- Hintergrundmusik ----------
+  // Läuft über Web Audio, damit sie auch auf dem iPhone leiser gestellt werden kann.
   const musik = (() => {
     const quelle = typeof HINTERGRUND_MUSIK === "string" ? HINTERGRUND_MUSIK.trim() : "";
     const knopf = $("#musik-btn");
     const schalter = $("#musik-schalter");
     const zeile = $("#musik-zeile");
-    const ZIEL = 0.35;
-    let audio = null, pausiertWegenVideo = false, fadeTimer = null;
+    const NORMAL = 0.35, LEISE = 0.08;
+    let audio = null, gain = null, ziel = NORMAL, fadeTimer = null, pauseTimer = null;
 
     function anzeigen(sichtbar) { knopf.hidden = !sichtbar; zeile.hidden = !sichtbar; }
     function knopfStatus() {
       knopf.setAttribute("aria-pressed", String(einstellungen.musik));
       schalter.checked = einstellungen.musik;
     }
-    function fade(ziel, danach) {
+    function verbinden() {
+      if (gain || !audio) return;
+      const c = ton.kontext();
+      if (!c) return;
+      try {
+        const q = c.createMediaElementSource(audio);
+        gain = c.createGain();
+        gain.gain.value = 0;
+        q.connect(gain).connect(c.destination);
+        audio.volume = 1;
+      } catch { gain = null; }
+    }
+    function lautstaerke(wert, sek) {
+      if (gain) {
+        const c = ton.kontext();
+        const t = c.currentTime;
+        gain.gain.cancelScheduledValues(t);
+        gain.gain.setValueAtTime(gain.gain.value, t);
+        gain.gain.linearRampToValueAtTime(wert, t + sek);
+        return;
+      }
       clearInterval(fadeTimer);
+      const start = audio.volume, t0 = performance.now();
       fadeTimer = setInterval(() => {
-        const v = audio.volume + (ziel > audio.volume ? 0.03 : -0.03);
-        if (Math.abs(ziel - audio.volume) <= 0.03) {
-          audio.volume = ziel; clearInterval(fadeTimer); danach && danach();
-        } else audio.volume = Math.min(1, Math.max(0, v));
+        const p = Math.min(1, (performance.now() - t0) / (sek * 1000));
+        audio.volume = Math.min(1, Math.max(0, start + (wert - start) * p));
+        if (p >= 1) clearInterval(fadeTimer);
       }, 40);
     }
     function spielen() {
-      if (!audio || !einstellungen.musik || pausiertWegenVideo) return;
-      if (!audio.paused) return;
-      audio.volume = 0;
-      audio.play().then(() => fade(ZIEL)).catch(() => {});
+      if (!audio || !einstellungen.musik) return;
+      verbinden();
+      clearTimeout(pauseTimer);
+      if (audio.paused) {
+        if (!gain) audio.volume = 0;
+        audio.play().then(() => lautstaerke(ziel, 1.2)).catch(() => {});
+      } else {
+        lautstaerke(ziel, 0.8);
+      }
     }
-    function anhalten() { if (audio && !audio.paused) fade(0, () => audio.pause()); }
+    function anhalten() {
+      if (!audio || audio.paused) return;
+      lautstaerke(0, 0.4);
+      clearTimeout(pauseTimer);
+      pauseTimer = setTimeout(() => audio.pause(), 450);
+    }
 
-    if (!quelle) { anzeigen(false); return { starten() {}, pausieren() {}, fortsetzen() {} }; }
+    if (!quelle) { anzeigen(false); return { starten() {}, leise() {}, laut() {} }; }
 
     audio = new Audio(quelle);
     audio.loop = true;
@@ -484,14 +623,14 @@
     };
     document.addEventListener("pointerdown", erstesTippen);
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) { if (audio && !audio.paused) audio.pause(); }
+      if (document.hidden) { if (!audio.paused) audio.pause(); }
       else spielen();
     });
 
     return {
       starten() { spielen(); },
-      pausieren() { pausiertWegenVideo = true; anhalten(); },
-      fortsetzen() { pausiertWegenVideo = false; spielen(); },
+      leise() { ziel = LEISE; if (!audio.paused) lautstaerke(LEISE, 0.8); },
+      laut() { ziel = NORMAL; if (!audio.paused) lautstaerke(NORMAL, 1.5); },
     };
   })();
 
