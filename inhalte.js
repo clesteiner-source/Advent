@@ -44,7 +44,7 @@ const TUERCHEN = {
     typ: "video",
     video: "videos/tag1.mp4",
     titel: "Willkommen im Dezember",
-    text: `Ab heute wartet jeden Morgen ein kleines Türchen auf dich. 💛`,
+    text: `Ab heute wartet jeden Morgen ein kleines Türchen auf dich. 💜`,
   },
 
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
