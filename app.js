@@ -207,11 +207,40 @@
   const vbBalken = $("#vollbild-balken");
   let vbAktiv = false, vbTag = null, vbInhalt = null;
 
+  const vbLaden = $("#vollbild-laden");
+
+  // Video und Standbild schon vorher laden, damit beim Öffnen nichts schwarz bleibt
+  function videoQuelleSetzen(i) {
+    const ziel = new URL(i.video, location.href).href;
+    if (vbVideo.src !== ziel) {
+      vbVideo.preload = "auto";
+      vbVideo.src = i.video;
+      vbVideo.load();
+    }
+    if (i.vorschaubild) {
+      vbVideo.poster = i.vorschaubild;
+      vb.style.backgroundImage = `url("${i.vorschaubild}")`;
+      new Image().src = i.vorschaubild;
+    } else {
+      vbVideo.removeAttribute("poster");
+      vb.style.backgroundImage = "";
+    }
+  }
+
+  function videoVorladen() {
+    const tage = Object.keys(TUERCHEN).map(Number).filter((t) => TUERCHEN[t].video && freigeschaltet(t)).sort((a, b) => a - b);
+    if (!tage.length) return;
+    const heute = jetzt.getMonth() === 11 ? jetzt.getDate() : 0;
+    const tag = tage.includes(heute) ? heute : (tage.find((t) => !offen.has(t)) || tage[tage.length - 1]);
+    videoQuelleSetzen(TUERCHEN[tag]);
+  }
+
+  vbVideo.addEventListener("waiting", () => { if (vbAktiv) vbLaden.hidden = false; });
+  vbVideo.addEventListener("playing", () => { vbLaden.hidden = true; });
+
   function vollbildVorbereiten(i) {
     vbAktiv = false;
-    const ziel = new URL(i.video, location.href).href;
-    if (vbVideo.src !== ziel) vbVideo.src = i.video;
-    if (i.vorschaubild) vbVideo.poster = i.vorschaubild; else vbVideo.removeAttribute("poster");
+    videoQuelleSetzen(i);
     vbVideo.muted = false;
     vbVideo.volume = 0;
     // Noch während des Antippens einmal anspielen: so erlaubt auch das iPhone später den Ton
@@ -224,6 +253,7 @@
     vbTag = tag; vbInhalt = i; vbAktiv = true;
     vbBalken.style.width = "0%";
     vbTon.hidden = true;
+    vbLaden.hidden = vbVideo.readyState >= 3;
     vb.classList.remove("weg");
     vb.hidden = false;
     try {
@@ -731,4 +761,5 @@
   schnee.setAktiv(einstellungen.schnee);
   startbildschirm();
   installierenEinrichten();
+  videoVorladen();
 })();

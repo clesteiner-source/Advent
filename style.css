@@ -264,6 +264,13 @@ body.zoomt .portal { will-change: transform, opacity; }
 }
 .vollbild-balken { height: 100%; width: 0; background: var(--akzent); transition: width .25s linear; }
 .karte .nochmal { margin: 0 0 16px; }
+.vollbild { background: #000 center / contain no-repeat; }
+.vollbild-laden {
+  position: absolute; width: 46px; height: 46px; border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, .25); border-top-color: #fff;
+  animation: drehen .9s linear infinite; pointer-events: none;
+}
+@keyframes drehen { to { transform: rotate(360deg); } }
 
 /* ============ Toast ============ */
 .toast {

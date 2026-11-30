@@ -57,6 +57,7 @@ const TUERCHEN = {
   1: {
     typ: "video",
     video: "videos/tag1.mp4",
+    vorschaubild: "bilder/tag1.jpg",
     titel: "Willkommen im Dezember",
     text: `Ab heute wartet jeden Morgen ein kleines Türchen auf dich. 💜
 

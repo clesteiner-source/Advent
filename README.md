@@ -27,7 +27,7 @@ Ein digitaler Adventskalender als Web-App für GitHub Pages.
 
 In `inhalte.js` im Block `TUERCHEN` einen neuen Eintrag anlegen (Beispiele stehen in der Datei) und die Datei auf GitHub ersetzen. Bilder in den Ordner `bilder` legen, Videos in den Ordner `videos`.
 
-**Videos:** Am besten als .mp4 vom Handy. GitHub nimmt im Browser nur Dateien bis 25 MB an. Längere Videos vorher verkleinern (z. B. in 720p exportieren) oder kürzen.
+**Videos:** Am besten als .mp4 vom Handy. Damit sie schnell starten, beim Umwandeln in HandBrake **„Web Optimized“** anhaken (sonst lädt der Browser erst die ganze Datei). Ein `vorschaubild` verhindert schwarzen Bildschirm beim Laden. GitHub nimmt im Browser nur Dateien bis 25 MB an. Längere Videos vorher verkleinern (z. B. in 720p exportieren) oder kürzen.
 
 Am besten jeweils erst am Vorabend hochladen. Dann kann sie nicht im Code spicken.
 
