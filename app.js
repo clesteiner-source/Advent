@@ -584,6 +584,7 @@
       clearTimeout(pauseTimer);
       if (audio.paused) {
         if (!gain) audio.volume = 0;
+        if (ersterStart && START) { try { audio.currentTime = START; } catch {} }
         audio.play().then(() => lautstaerke(ziel, 1.2)).catch(() => {});
       } else {
         lautstaerke(ziel, 0.8);
@@ -599,9 +600,33 @@
     if (!quelle) { anzeigen(false); return { starten() {}, leise() {}, laut() {} }; }
 
     audio = new Audio(quelle);
-    audio.loop = true;
     audio.preload = "auto";
     audio.addEventListener("error", () => anzeigen(false));
+
+    // Start mittendrin und eigene Schleife (ohne Ausklang am Ende)
+    const START = typeof MUSIK_START === "number" && MUSIK_START > 0 ? MUSIK_START : 0;
+    const ENDE = typeof MUSIK_ENDE === "number" && MUSIK_ENDE > START ? MUSIK_ENDE : 0;
+    let ersterStart = true, springt = false;
+    audio.loop = !ENDE;
+    audio.addEventListener("loadedmetadata", () => {
+      if (ersterStart && START && START < audio.duration) audio.currentTime = START;
+    });
+    function vonVorne() {
+      if (springt) return;
+      springt = true;
+      lautstaerke(0, 0.8);
+      setTimeout(() => {
+        audio.currentTime = 0;
+        if (audio.paused) audio.play().catch(() => {});
+        lautstaerke(ziel, 1.5);
+        springt = false;
+      }, 850);
+    }
+    audio.addEventListener("timeupdate", () => {
+      if (ENDE && audio.currentTime >= ENDE - 0.9) vonVorne();
+    });
+    audio.addEventListener("ended", () => { audio.currentTime = 0; audio.play().catch(() => {}); });
+    audio.addEventListener("playing", () => { ersterStart = false; });
     anzeigen(true);
     knopfStatus();
 
@@ -650,6 +675,39 @@
     }, { once: true });
   }
 
+  // ---------- Als App installieren ----------
+  function installierenEinrichten() {
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    const bereich = $("#app-installieren");
+    const text = $("#installieren-text");
+    const knopf = $("#installieren-btn");
+    const istApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (istApp) return;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios) {
+      bereich.hidden = false;
+      text.textContent = "In Safari unten auf Teilen (□↑) tippen und dann „Zum Home-Bildschirm“ wählen.";
+    }
+    let angebot = null;
+    addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      angebot = e;
+      bereich.hidden = false;
+      text.textContent = "Dann ist der Kalender immer nur einen Tipp entfernt.";
+      knopf.hidden = false;
+    });
+    knopf.addEventListener("click", async () => {
+      if (!angebot) return;
+      angebot.prompt();
+      try { await angebot.userChoice; } catch {}
+      angebot = null;
+      bereich.hidden = true;
+    });
+    addEventListener("appinstalled", () => { bereich.hidden = true; toast("Installiert 🎄"); });
+  }
+
   // ---------- Start ----------
   $("#testmodus").hidden = !TESTMODUS;
   einstellungenBauen();
@@ -659,4 +717,5 @@
   untertitelSetzen();
   schnee.setAktiv(einstellungen.schnee);
   startbildschirm();
+  installierenEinrichten();
 })();

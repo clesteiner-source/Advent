@@ -35,6 +35,17 @@ Am besten jeweils erst am Vorabend hochladen. Dann kann sie nicht im Code spicke
 
 Geöffnete Türchen zeigen ein kleines Bild. Das kannst du mit `vorschaubild` selbst festlegen. Ohne Angabe wird das Bild des Türchens bzw. ein Standbild aus dem Video genommen, bei reinen Texten ein Herz.
 
+## Als App installieren
+
+- **iPhone (Safari):** Teilen-Knopf → „Zum Home-Bildschirm“
+- **Android (Chrome):** Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“, oder in den Einstellungen des Kalenders auf „Auf dem Startbildschirm installieren“
+
+Die App öffnet sich dann ohne Browserleiste, also wie im Vollbild.
+
+## Musik-Startpunkt
+
+In `inhalte.js` stellst du mit `MUSIK_START` ein, ab welcher Sekunde die Musik startet, und mit `MUSIK_ENDE`, wann sie wieder von vorne beginnt.
+
 ## Testen
 
 - `…/advent/?test` öffnet alle Türchen (nur zum Ausprobieren)

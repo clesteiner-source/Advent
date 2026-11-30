@@ -4,7 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dein Adventskalender</title>
-  <meta name="theme-color" content="#1c1c1c">
+  <meta name="theme-color" content="#2a1018">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Advent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -72,6 +79,12 @@
           <label class="btn">Foto wählen<input type="file" accept="image/*" id="foto-input" hidden></label>
           <button class="btn btn-leise" id="foto-reset" type="button">Standardfoto</button>
         </div>
+      </div>
+
+      <div id="app-installieren" hidden>
+        <h3>Als App</h3>
+        <p class="hinweis" id="installieren-text"></p>
+        <button class="btn" id="installieren-btn" type="button" hidden>Auf dem Startbildschirm installieren</button>
       </div>
 
       <h3>Extras</h3>

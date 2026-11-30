@@ -16,6 +16,12 @@ const HINTERGRUND_FOTO = "bilder/hintergrund.jpg";
 // automatischen Ton vorher). Leer lassen ("") = keine Musik.
 const HINTERGRUND_MUSIK = "musik/hintergrund.mp3";
 
+// Ab welcher Sekunde die Musik startet (0 = von vorne).
+const MUSIK_START = 65;
+// Bei welcher Sekunde sie wieder von vorne anfängt (0 = am Ende der Datei).
+// Bei "Stille Nacht" kommt ab Sekunde 170 nur noch Ausklang und Stille.
+const MUSIK_ENDE = 169;
+
 // Sound beim Öffnen eines Türchens (MP3 in den Ordner "sounds" legen).
 // Fehlt die Datei, wird ein eingebauter Zoom-Sound gespielt.
 const TUER_SOUND = "sounds/tuer.mp3";
