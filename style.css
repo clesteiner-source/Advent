@@ -247,7 +247,7 @@ body[data-theme="foto"] .start {
   transition: opacity .45s ease;
 }
 .vollbild.weg { opacity: 0; pointer-events: none; }
-.vollbild video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.vollbild video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .vollbild-zu {
   position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px;
   width: 44px; height: 44px; border-radius: 50%; border: 0;
