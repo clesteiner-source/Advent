@@ -437,7 +437,7 @@
     }
     function anhalten() { if (audio && !audio.paused) fade(0, () => audio.pause()); }
 
-    if (!quelle) { anzeigen(false); return { pausieren() {}, fortsetzen() {} }; }
+    if (!quelle) { anzeigen(false); return { starten() {}, pausieren() {}, fortsetzen() {} }; }
 
     audio = new Audio(quelle);
     audio.loop = true;
@@ -469,10 +469,27 @@
     });
 
     return {
+      starten() { spielen(); },
       pausieren() { pausiertWegenVideo = true; anhalten(); },
       fortsetzen() { pausiertWegenVideo = false; spielen(); },
     };
   })();
+
+  // ---------- Startbildschirm ----------
+  // Der Knopf zählt als Antippen, deshalb darf die Musik sofort losgehen.
+  function startbildschirm() {
+    const start = $("#start");
+    const knopf = $("#start-btn");
+    const app = $("#app");
+    knopf.focus();
+    knopf.addEventListener("click", () => {
+      ton.kontext();
+      musik.starten();
+      start.classList.add("weg");
+      app.removeAttribute("aria-hidden");
+      setTimeout(() => { start.hidden = true; }, reduziert ? 0 : 700);
+    }, { once: true });
+  }
 
   // ---------- Start ----------
   $("#testmodus").hidden = !TESTMODUS;
@@ -482,4 +499,5 @@
   kalenderBauen();
   untertitelSetzen();
   schnee.setAktiv(einstellungen.schnee);
+  startbildschirm();
 })();

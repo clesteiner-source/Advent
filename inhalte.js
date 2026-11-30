@@ -41,17 +41,10 @@ const HINTERGRUND_MUSIK = "musik/hintergrund.mp3";
 
 const TUERCHEN = {
   1: {
-    typ: "nachricht",
-    // vorschaubild: "bilder/tag1.jpg",   // optional: kleines Bild im geöffneten Türchen
+    typ: "video",
+    video: "videos/tag1.mp4",
     titel: "Willkommen im Dezember",
-    text: `Hey du,
-
-ab heute wartet jeden Morgen ein kleines Türchen auf dich. Manche bringen dich zum Lachen, manche erinnern dich an uns, und ein paar sind kleine Versprechen.
-
-Ich wollte, dass du jeden Tag bis Weihnachten merkst, wie gern ich dich hab.
-
-Einen wunderschönen ersten Dezember!
-Dein [DEIN NAME]`,
+    text: `Ab heute wartet jeden Morgen ein kleines Türchen auf dich. 💛`,
   },
 
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
