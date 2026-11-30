@@ -16,6 +16,10 @@ const HINTERGRUND_FOTO = "bilder/hintergrund.jpg";
 // automatischen Ton vorher). Leer lassen ("") = keine Musik.
 const HINTERGRUND_MUSIK = "musik/hintergrund.mp3";
 
+// Sound beim Öffnen eines Türchens (MP3 in den Ordner "sounds" legen).
+// Fehlt die Datei, wird ein eingebauter Zoom-Sound gespielt.
+const TUER_SOUND = "sounds/tuer.mp3";
+
 // ---------------------------------------------------------------------
 //  Mögliche Typen:
 //

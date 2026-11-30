@@ -11,6 +11,7 @@ Ein digitaler Adventskalender als Web-App für GitHub Pages.
 | `app.js` | Logik: Datumssperre, Animationen, Einstellungen, Schnee |
 | `inhalte.js` | **Hier trägst du die Türchen ein** |
 | `bilder/` | Fotos, z. B. `hintergrund.jpg` für den Foto-Stil |
+| `sounds/` | Sound beim Öffnen als `tuer.mp3` |
 | `musik/` | Hintergrundmusik als `hintergrund.mp3` |
 | `videos/` | Videos für Türchen (.mp4, möglichst unter 25 MB) |
 
@@ -53,5 +54,5 @@ Geöffnete Türchen und Einstellungen werden im Browser gespeichert. Wenn du in 
 
 - Leg eine MP3 als `musik/hintergrund.mp3` ab. Sie startet beim ersten Antippen der Seite, weil Browser vorher keinen Ton erlauben, und läuft in Schleife.
 - Läuft ein Video, pausiert die Musik und kommt danach sanft zurück.
-- Der Zoom-Sound beim Öffnen wird direkt im Browser erzeugt, dafür brauchst du keine Datei.
+- Sound beim Öffnen: Leg eine MP3 als `sounds/tuer.mp3` ab. Fehlt sie, spielt ein eingebauter Zoom-Sound. Der Sound kommt auch, wenn ein Türchen erneut geöffnet wird.
 - Auf dem iPhone: Ist der Lautlos-Schalter an, bleibt der Zoom-Sound stumm.

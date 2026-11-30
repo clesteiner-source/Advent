@@ -125,6 +125,7 @@
       return;
     }
     if (tuer.classList.contains("offen")) {
+      ton.zoom();
       karteZeigen(tag, inhalt);
     } else {
       ton.zoom();
@@ -364,8 +365,27 @@
       if (ctx.state === "suspended") ctx.resume();
       return ctx;
     }
+    // Eigene Sound-Datei aus inhalte.js (TUER_SOUND), sonst eingebauter Zoom
+    const dateiQuelle = typeof TUER_SOUND === "string" ? TUER_SOUND.trim() : "";
+    let datei = null;
+    if (dateiQuelle) {
+      datei = new Audio(dateiQuelle);
+      datei.preload = "auto";
+      datei.addEventListener("error", () => { datei = null; });
+    }
+
     function zoom() {
       if (!einstellungen.toene) return;
+      kontext();
+      if (datei) {
+        try { datei.pause(); datei.currentTime = 0; } catch {}
+        datei.play().catch(eingebaut);
+        return;
+      }
+      eingebaut();
+    }
+
+    function eingebaut() {
       const c = kontext();
       if (!c) return;
       const t = c.currentTime + 0.01;
