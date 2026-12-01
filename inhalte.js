@@ -58,12 +58,11 @@ const TUERCHEN = {
     typ: "video",
     video: "videos/tag1.mp4",
     vorschaubild: "bilder/tag1.jpg",
-    titel: "Willkommen im Dezember",
-    text: `Ab heute wartet jeden Morgen ein kleines Türchen auf dich. 💜
-
-Tipp: Hol dir den Kalender als App auf deinen Startbildschirm 🎄
-
-📱 iPhone: In Safari unten auf Teilen (□↑) tippen und „Zum Home-Bildschirm“ wählen.`,
+    titel: "Willkommen in der Weihnachtszeit",
+    text: `Weihnachten auch am anderen Ende der Welt: Jeden Tag ein kleines bisschen "Wir".
+    Reminder: hol dir die App auf den Homescreen: unten auf "Teilen" und dann "zum Home-Bildschirm hinzufügen".
+    Bis gleich! Ich freu mich schon!
+    `,
   },
 
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
