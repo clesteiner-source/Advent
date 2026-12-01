@@ -224,10 +224,13 @@ body[data-theme="foto"] .start {
 
 /* ============ Zoom ins Türchen ============ */
 .app { transition: transform .8s cubic-bezier(.7, 0, .3, 1), opacity .8s ease-in; }
-body.zoomt .app { will-change: transform, opacity; }
-body.zoomt .tuer-front, body.zoomt .icon-btn { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-body.zoomt .tuer.heute .tuer-front, body.zoomt .tuer.heute::after { animation: none !important; }
-body.zoomt .portal { will-change: transform, opacity; }
+.zoom-bild {
+  position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 29;
+  pointer-events: none; will-change: transform, opacity;
+  transition: transform .8s cubic-bezier(.7, 0, .3, 1), opacity .8s ease-in;
+}
+.zoom-bild.rein { transform: scale(5); opacity: 0; }
+.portal { will-change: transform, opacity; }
 .app.reinzoom { transform: scale(5); opacity: 0; }
 .app.ohne-uebergang { transition: none; }
 .app.rauszoom { animation: rauszoom .65s cubic-bezier(.2, .8, .3, 1); }

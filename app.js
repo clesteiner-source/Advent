@@ -150,34 +150,191 @@
   const appEl = $("#app");
   const ZOOM_MS = 800;
 
+  // ---------- Kalender als Bild zeichnen ----------
+  // Für den Zoom wird der Kalender einmal auf eine Leinwand gemalt.
+  // Gezoomt wird dann nur dieses eine Bild: das schafft jedes Handy flüssig.
+  const zoomBild = $("#zoom-bild");
+  const hgBild = new Image();
+
+  function rundesRechteck(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function bildFuellen(ctx, quelle, x, y, w, h) {
+    const bw = quelle.naturalWidth || quelle.videoWidth || quelle.width;
+    const bh = quelle.naturalHeight || quelle.videoHeight || quelle.height;
+    if (!bw || !bh) return false;
+    const f = Math.max(w / bw, h / bh);
+    const sw = w / f, sh = h / f;
+    try { ctx.drawImage(quelle, (bw - sw) / 2, (bh - sh) / 2, sw, sh, x, y, w, h); return true; } catch { return false; }
+  }
+
+  function hintergrundMalen(ctx, W, H) {
+    const thema = document.body.dataset.theme;
+    const hg = $("#hintergrund");
+    let g;
+    if (thema === "foto" && !hg.classList.contains("kein-foto") && hgBild.complete && hgBild.naturalWidth) {
+      bildFuellen(ctx, hgBild, 0, 0, W, H);
+      g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "rgba(0,0,0,.45)"); g.addColorStop(.35, "rgba(0,0,0,.1)"); g.addColorStop(1, "rgba(0,0,0,.35)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      return;
+    }
+    const radial = (x, y, stopps) => {
+      g = ctx.createRadialGradient(W * x, H * y, 0, W * x, H * y, Math.hypot(W, H));
+      stopps.forEach(([p, c]) => g.addColorStop(p, c));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    };
+    if (thema === "warm") radial(.5, 0, [[0, "#a3302b"], [.55, "#6b1717"], [1, "#4a0f0f"]]);
+    else if (thema === "elegant") { ctx.fillStyle = "#10260a"; ctx.fillRect(0, 0, W, H); }
+    else if (thema === "nacht") {
+      g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "#031a36"); g.addColorStop(.6, "#0b1a3f"); g.addColorStop(1, "#1b2350");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    } else radial(.3, .15, [[0, "#9a4152"], [.45, "#5a2232"], [1, "#2a1018"]]);
+  }
+
+  function textMalen(ctx, el) {
+    if (!el || el.hidden || !el.textContent.trim()) return;
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    ctx.fillStyle = cs.color;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    const zeilenHoehe = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+    // Zeilen so umbrechen wie auf der Seite
+    const woerter = el.textContent.trim().split(/\s+/);
+    const zeilen = [];
+    let zeile = "";
+    woerter.forEach((w) => {
+      const probe = zeile ? zeile + " " + w : w;
+      if (ctx.measureText(probe).width > r.width + 2 && zeile) { zeilen.push(zeile); zeile = w; } else zeile = probe;
+    });
+    zeilen.push(zeile);
+    const start = r.top + (r.height - zeilen.length * zeilenHoehe) / 2 + zeilenHoehe / 2;
+    zeilen.forEach((z, i) => ctx.fillText(z, r.left, start + i * zeilenHoehe));
+  }
+
+  function kalenderAlsBild() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = innerWidth, H = innerHeight;
+    zoomBild.style.width = W + "px";
+    zoomBild.style.height = H + "px";
+    zoomBild.width = Math.round(W * dpr);
+    zoomBild.height = Math.round(H * dpr);
+    const ctx = zoomBild.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    hintergrundMalen(ctx, W, H);
+    textMalen(ctx, $(".kopf h1"));
+    textMalen(ctx, $("#untertitel"));
+    document.querySelectorAll(".kopf .icon-btn").forEach((k) => {
+      if (k.hidden) return;
+      const r = k.getBoundingClientRect();
+      ctx.strokeStyle = getComputedStyle(k).color; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(r.left + r.width / 2, r.top + r.height / 2, r.width / 2 - .5, 0, Math.PI * 2); ctx.stroke();
+    });
+
+    document.querySelectorAll(".tuer").forEach((tuer) => {
+      const r = tuer.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > H) return;
+      const front = tuer.querySelector(".tuer-front");
+      const fs = getComputedStyle(front);
+      const radius = parseFloat(fs.borderTopLeftRadius) || 0;
+      if (tuer.classList.contains("offen")) {
+        // Offenes Türchen: Inneres mit Vorschaubild oder Symbol
+        const innen = tuer.querySelector(".tuer-innen");
+        const is = getComputedStyle(tuer);
+        ctx.save();
+        rundesRechteck(ctx, r.left, r.top, r.width, r.height, radius);
+        ctx.clip();
+        ctx.fillStyle = is.getPropertyValue("--innen-bg").trim() || "#000";
+        ctx.fillRect(r.left, r.top, r.width, r.height);
+        const medium = innen.querySelector("img, video");
+        if (!(medium && bildFuellen(ctx, medium, r.left, r.top, r.width, r.height))) {
+          const ic = getComputedStyle(innen);
+          ctx.font = `${ic.fontSize} ${ic.fontFamily}`;
+          ctx.fillStyle = ic.color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(innen.textContent.trim().slice(0, 2) || "♥", r.left + r.width / 2, r.top + r.height / 2);
+        }
+        ctx.restore();
+        ctx.strokeStyle = is.getPropertyValue("--akzent").trim() || "#fff";
+        ctx.lineWidth = 1.5;
+        rundesRechteck(ctx, r.left + .75, r.top + .75, r.width - 1.5, r.height - 1.5, radius);
+        ctx.stroke();
+        return;
+      }
+      // Geschlossenes Türchen
+      rundesRechteck(ctx, r.left, r.top, r.width, r.height, radius);
+      ctx.fillStyle = fs.backgroundColor;
+      ctx.fill();
+      const randBreite = parseFloat(fs.borderTopWidth) || 0;
+      if (randBreite) {
+        ctx.lineWidth = randBreite;
+        ctx.strokeStyle = fs.borderTopColor;
+        rundesRechteck(ctx, r.left + randBreite / 2, r.top + randBreite / 2, r.width - randBreite, r.height - randBreite, radius);
+        ctx.stroke();
+      }
+      const zahl = front.querySelector(".zahl");
+      const zs = getComputedStyle(zahl);
+      ctx.font = `${zs.fontWeight} ${zs.fontSize} ${zs.fontFamily}`;
+      ctx.fillStyle = zs.color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(zahl.textContent, r.left + r.width / 2, r.top + r.height / 2 + 1);
+    });
+    return true;
+  }
+
   function reinZoomen(tuer, verzoegerung, dunkel) {
     return new Promise((fertig) => {
       if (reduziert) { fertig(); return; }
       zoomLaeuft = true;
       setTimeout(() => {
-        // Teure Effekte (Unschärfe, Schnee) während des Zooms aussetzen
-        document.body.classList.add("zoomt");
         schnee.pausieren();
         const r = tuer.getBoundingClientRect();
-        const a = appEl.getBoundingClientRect();
-        appEl.style.transformOrigin = `${r.left + r.width / 2 - a.left}px ${r.top + r.height / 2 - a.top}px`;
+        let mitBild = false;
+        try { mitBild = kalenderAlsBild(); } catch { mitBild = false; }
+
         portal.className = "portal" + (dunkel ? " dunkel" : "");
         portal.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;`;
         portal.hidden = false;
         const sx = innerWidth / r.width, sy = innerHeight / r.height;
-        // Zwei Frames warten, damit der Browser die Ebenen vorbereitet hat
+
+        if (mitBild) {
+          // Echten Kalender verstecken, nur das Bild wird gezoomt
+          zoomBild.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
+          zoomBild.className = "zoom-bild";
+          zoomBild.hidden = false;
+          appEl.style.visibility = "hidden";
+        } else {
+          const a = appEl.getBoundingClientRect();
+          appEl.style.transformOrigin = `${r.left + r.width / 2 - a.left}px ${r.top + r.height / 2 - a.top}px`;
+        }
+
         requestAnimationFrame(() => requestAnimationFrame(() => {
           portal.style.transform = `translate(${-r.left}px, ${-r.top}px) scale(${sx}, ${sy})`;
           portal.classList.add("gross");
-          appEl.classList.add("reinzoom");
+          if (mitBild) zoomBild.classList.add("rein");
+          else appEl.classList.add("reinzoom");
         }));
+
         setTimeout(() => {
-          // Kalender unsichtbar hinter dem Portal zurücksetzen
-          appEl.classList.add("ohne-uebergang");
-          appEl.classList.remove("reinzoom");
-          void appEl.offsetWidth;
-          appEl.classList.remove("ohne-uebergang");
-          document.body.classList.remove("zoomt");
+          if (mitBild) {
+            zoomBild.hidden = true;
+            zoomBild.className = "zoom-bild";
+            appEl.style.visibility = "";
+          } else {
+            appEl.classList.add("ohne-uebergang");
+            appEl.classList.remove("reinzoom");
+            void appEl.offsetWidth;
+            appEl.classList.remove("ohne-uebergang");
+          }
           schnee.weiter();
           zoomLaeuft = false;
           fertig();
@@ -377,7 +534,7 @@
     const eigenes = lies(SPEICHER.foto, null);
     const quelle = eigenes || HINTERGRUND_FOTO;
     const test = new Image();
-    test.onload = () => { h.classList.remove("kein-foto"); h.style.backgroundImage = `url("${quelle}")`; };
+    test.onload = () => { h.classList.remove("kein-foto"); h.style.backgroundImage = `url("${quelle}")`; hgBild.src = quelle; };
     test.onerror = () => { h.classList.add("kein-foto"); h.style.backgroundImage = ""; };
     test.src = quelle;
     $("#foto-reset").hidden = !eigenes;
