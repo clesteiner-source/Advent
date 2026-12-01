@@ -27,6 +27,7 @@
     buchstabeTitel: "Ein Buchstabe für deinen Tresor",
     buchstabeText: (b) => `Das ${b} liegt jetzt in deinem Tresor. Den findest du ganz unten auf der Startseite: einfach runterscrollen. 💜`,
     weiter: "Weiter",
+    nochmalSpielen: "Nochmal spielen",
     hinweisTitel: "Ein Hinweis für deinen Tresor",
     zumTresor: "Zum Tresor",
     hinweis: "Hinweis",
@@ -175,8 +176,8 @@
       schreib(SPEICHER.offen, [...offen]);
       untertitelSetzen();
     }
-    // Begrüßungsvideo; bei Spiel-Türchen nur beim ersten Mal automatisch
-    const istVideo = !!inhalt.video && !(hatEndVideo(inhalt) && startGesehen.has(tag));
+    // Begrüßungsvideo läuft bei jedem Öffnen
+    const istVideo = !!inhalt.video;
     if (istVideo) vollbildVorbereiten(inhalt);
     // Beim ersten Mal erst die Tür aufgehen lassen, dann reinzoomen
     reinZoomen(tuer, ersteMal ? 550 : 60, istVideo).then(() => {
@@ -788,10 +789,17 @@
           el("img", { src: r.bild, alt: "" }),
           el("div", {}, el("p", { class: "bq-runde", text: TEXTE.bqRunde(n + 1, N) }), ergebnisZeilen(r, tipps[n]))));
       });
-      const fertig = gespielt.has(tag) && gesammelt.has(tag);
+      // Schon einmal durchgespielt: zusätzlich „Nochmal spielen“
+      const nochmalSpielen = gespielt.has(tag) ? knopf(TEXTE.nochmalSpielen, () => {
+        tipps.length = 0;
+        schreib(schluessel, tipps);
+        rundeZeigen(0);
+        nachOben();
+      }, true) : null;
       setze(
         el("h3", { class: "bq-titel", text: TEXTE.bqErgebnisTitel }), kasten, liste,
-        fertig ? knopf(TEXTE.videoNochmal, () => videoAbspielen(tag, i, hatEndVideo(i) ? "ende" : "start"), true) : knopf(TEXTE.weiter, () => spielEnde(tag, i))
+        knopf(TEXTE.weiter, () => spielEnde(tag, i)),
+        nochmalSpielen
       );
       karteIn(kasten, (L, karte) => {
         const punkte = [];

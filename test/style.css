@@ -272,9 +272,9 @@ body[data-theme="foto"] .start {
 .vollbild.weg { opacity: 0; pointer-events: none; }
 .vollbild video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .vollbild-zu {
-  position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px;
-  width: 44px; height: 44px; border-radius: 50%; border: 0;
-  background: rgba(255, 255, 255, .18); color: #fff; font-size: 28px; line-height: 1;
+  position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 2;
+  min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0;
+  background: rgba(255, 255, 255, .18); color: #fff; font: 600 15px/1 "Nunito", sans-serif; white-space: nowrap;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .vollbild-ton { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); box-shadow: 0 4px 16px rgba(0,0,0,.4); }
@@ -393,6 +393,8 @@ body[data-theme="foto"] .start {
 .overlay.ohne-animation, .overlay.ohne-animation .karte { animation: none; }
 .overlay.zoom-weg { transition: background-color .5s ease; background-color: rgba(0,0,0,1); }
 .overlay.zoom-weg .karte { transition: transform .5s cubic-bezier(.6, 0, .8, .4), opacity .45s ease; transform: scale(1.6); opacity: 0; }
+
+.bq .spiel-unten + .spiel-unten { margin-top: 10px; }
 
 /* ============ Tresor ============ */
 .kachel {
