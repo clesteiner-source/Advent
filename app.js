@@ -16,7 +16,7 @@
   const P = (typeof window.ADVENT_SPEICHER_PREFIX === "string" ? window.ADVENT_SPEICHER_PREFIX : "") + "advent-";
   const SPEICHER = {
     einstellungen: P + "einstellungen", offen: P + "offen", foto: P + "eigenes-foto",
-    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz",
+    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz",
   };
 
   // Kurze Texte der Oberfläche
@@ -63,6 +63,8 @@
   const gespielt = new Set(lies(SPEICHER.gespielt, []));
   const gesammelt = new Set(lies(SPEICHER.tresor, []));
   const neuImTresor = new Set(lies(SPEICHER.tresorNeu, []));
+  // Der Tresor erscheint erst, nachdem sie die Erklärung beim ersten Buchstaben gesehen hat
+  let tresorInfoGesehen = lies(SPEICHER.tresorInfo, false) === true;
   // Türchen mit Spiel: Begrüßungsvideo (video) → Spiel → zweites Video (videoEnde) → Buchstabe
   const hatEndVideo = (i) => !!(i && i.videoEnde);
   const startGesehen = new Set(lies(SPEICHER.startGesehen, []));
@@ -129,13 +131,33 @@
   // 1. "vorschaubild" aus inhalte.js, 2. sonst das Bild, 3. sonst ein Standbild aus dem Video,
   // 4. sonst ein Symbol passend zum Typ
   const SYMBOLE = { nachricht: "♥", gutschein: "🎟️", raetsel: "❓", video: "▶", foto: "♥" };
+  // Gezeichnete Mini-Karte mit 💜-Pin als Vorschaubild für das Bild-Quiz
+  const KARTEN_VORSCHAU = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240">
+<rect width="200" height="240" fill="#f2efe9"/>
+<path d="M-10 40 C40 30 70 70 120 60 S190 20 220 35 L220 0 L-10 0Z" fill="#d6ecc9"/>
+<path d="M130 170 q30 -10 50 10 q10 30 -20 45 q-35 5 -40 -20 q-5 -25 10 -35z" fill="#d6ecc9"/>
+<path d="M-10 150 C30 140 50 180 90 175 S150 210 210 200" fill="none" stroke="#aad3df" stroke-width="16" stroke-linecap="round"/>
+<g fill="none" stroke="#ffffff" stroke-linecap="round">
+<path d="M-10 95 L210 120" stroke-width="10"/><path d="M60 -10 L85 250" stroke-width="10"/>
+<path d="M150 -10 C140 80 160 150 140 250" stroke-width="7"/><path d="M-10 215 L210 225" stroke-width="6"/>
+<path d="M0 60 L70 70 M100 20 L180 100 M20 130 L60 120 M100 140 L180 150 M110 240 L120 180" stroke-width="4"/>
+</g>
+<g fill="none" stroke="#e6ddd0" stroke-linecap="round" stroke-width="1.5">
+<path d="M-10 95 L210 120"/><path d="M60 -10 L85 250"/>
+</g>
+<ellipse cx="102" cy="138" rx="18" ry="5" fill="rgba(0,0,0,.18)"/>
+<path d="M102 136 C102 136 72 104 72 84 A30 30 0 0 1 132 84 C132 104 102 136 102 136Z" fill="#ffffff" stroke="rgba(0,0,0,.15)" stroke-width="1.5"/>
+<path d="M102 102 C 90 93 82 86 82 78 A9.5 9.5 0 0 1 102 73 A9.5 9.5 0 0 1 122 78 C122 86 114 93 102 102Z" fill="#a259d9"/>
+<path d="M89 76 a5 5 0 0 1 6 -4" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`);
+
   function innenFuellen(tuer, tag) {
     const i = TUERCHEN[tag];
     const innen = tuer.querySelector(".tuer-innen");
     if (!i || innen.dataset.gefuellt) return;
     innen.dataset.gefuellt = "1";
     const symbol = () => { innen.classList.remove("mit-bild"); innen.textContent = SYMBOLE[i.typ] || "♥"; };
-    const bild = i.vorschaubild || i.bild || (i.runden && i.runden[0] && i.runden[0].bild);
+    const bild = i.vorschaubild || i.bild || (i.typ === "bildquiz" ? KARTEN_VORSCHAU : null);
     let medium;
     if (bild) {
       medium = el("img", { src: bild, alt: "", loading: "lazy", decoding: "async" });
@@ -148,7 +170,7 @@
     }
     medium.addEventListener("error", symbol);
     innen.replaceChildren(medium);
-    if (i.video) innen.append(el("span", { class: "play-zeichen", text: "▶" }));
+    if (i.video && i.typ !== "bildquiz") innen.append(el("span", { class: "play-zeichen", text: "▶" }));
     innen.classList.add("mit-bild");
   }
 
@@ -822,31 +844,40 @@
   function nachVideoZeigen(tag, i) {
     const c = $("#karte-inhalt");
     c.innerHTML = "";
-    const v = el("video", { class: "nach-video", src: i.videoEnde, controls: "", playsinline: "", "webkit-playsinline": "", preload: "metadata" });
-    if (i.videobildEnde) v.poster = i.videobildEnde;
+    // Das Video in der Karte zeigt das letzte Bild, damit beim Schrumpfen nichts springt
+    const v = el("video", { class: "nach-video", src: i.videoEnde, controls: "", playsinline: "", "webkit-playsinline": "", preload: "auto" });
+    v.addEventListener("loadedmetadata", () => { try { v.currentTime = Math.max(0, v.duration - 0.1); } catch {} }, { once: true });
     const weiter = el("button", { class: "btn weiter", type: "button", text: TEXTE.weiter });
     weiter.addEventListener("click", () => { v.pause(); abschlussZeigen(tag, i); $("#tuerchen-overlay .karte").scrollTop = 0; });
     c.append(el("p", { class: "tag-label", text: `${tag}. Dezember` }), v, el("div", { class: "spiel-unten" }, weiter));
-    const o = $("#tuerchen-overlay");
-    o.classList.add("ohne-animation");
-    overlayOeffnen("#tuerchen-overlay");
-    setTimeout(() => o.classList.remove("ohne-animation"), 1200);
-    if (reduziert) { vb.classList.add("weg"); setTimeout(() => { vb.hidden = true; }, 450); return; }
-    requestAnimationFrame(() => {
-      const r = v.getBoundingClientRect();
-      const s = Math.min(r.width / innerWidth, r.height / innerHeight);
-      const tx = r.left + (r.width - innerWidth * s) / 2;
-      const ty = r.top + (r.height - innerHeight * s) / 2;
-      vb.style.transformOrigin = "0 0";
-      vb.style.transition = "transform .65s cubic-bezier(.4, 0, .2, 1), border-radius .65s ease, opacity .25s ease .6s";
-      vb.style.borderRadius = `${14 / s}px`;
-      vb.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
-      setTimeout(() => vb.classList.add("weg"), 650);
-      setTimeout(() => {
-        vb.hidden = true;
-        vb.style.transform = vb.style.transition = vb.style.transformOrigin = vb.style.borderRadius = "";
-      }, 1000);
-    });
+    overlayOeffnen("#tuerchen-overlay", true);
+    vb.classList.add("schrumpft");
+    const aufraeumen = () => {
+      vb.hidden = true;
+      vb.classList.remove("schrumpft");
+      ["transition", "top", "left", "width", "height", "right", "bottom", "borderRadius"].forEach((k) => (vb.style[k] = ""));
+    };
+    if (reduziert) { aufraeumen(); return; }
+    // Morph: Der Vollbild-Rahmen verwandelt sich genau in das Video in der Karte (die Karte liegt schon dahinter)
+    let gestartet = false;
+    const schrumpfen = () => {
+      if (gestartet) return;
+      gestartet = true;
+      Object.assign(vb.style, { transition: "none", top: "0px", left: "0px", right: "auto", bottom: "auto", width: innerWidth + "px", height: innerHeight + "px", borderRadius: "0px" });
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const r = v.getBoundingClientRect();
+        Object.assign(vb.style, {
+          transition: "top .6s cubic-bezier(.4, 0, .2, 1), left .6s cubic-bezier(.4, 0, .2, 1), width .6s cubic-bezier(.4, 0, .2, 1), height .6s cubic-bezier(.4, 0, .2, 1), border-radius .6s ease",
+          top: r.top + "px", left: r.left + "px", width: r.width + "px", height: r.height + "px", borderRadius: "14px",
+        });
+        setTimeout(aufraeumen, 640);
+      }));
+    };
+    // Erst warten, bis das Handy den Vollbildmodus verlassen hat, dann schrumpfen
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      document.addEventListener("fullscreenchange", () => setTimeout(schrumpfen, 60), { once: true });
+      setTimeout(schrumpfen, 450);
+    } else schrumpfen();
   }
 
   // 7. Buchstabe bzw. Hinweis zeigen
@@ -854,6 +885,11 @@
     const c = $("#karte-inhalt");
     c.innerHTML = "";
     const teile = [el("p", { class: "tag-label", text: `${tag}. Dezember` })];
+    if (i.buchstabe || i.hinweis) {
+      tresorInfoGesehen = true;
+      schreib(SPEICHER.tresorInfo, true);
+      tresorLeisteBauen();
+    }
     if (i.buchstabe) {
       teile.push(
         el("h2", { text: TEXTE.buchstabeTitel }),
@@ -911,7 +947,7 @@
   function tresorLeisteBauen() {
     const tage = tresorInhalt();
     const leiste = $("#tresor-leiste");
-    leiste.hidden = tage.length === 0;
+    leiste.hidden = tage.length === 0 || !tresorInfoGesehen;
     // Unterer Bereich und „Zum Tresor“ nur zeigen, wenn dort schon etwas liegt
     const untenLeer = leiste.hidden;
     $("#unten").hidden = untenLeer;
@@ -956,9 +992,29 @@
 
   // ---------- Overlays ----------
   let letzterFokus = null;
-  function overlayOeffnen(sel) {
+  // Startseite nicht scrollbar, solange eine Karte oder ein Video offen ist
+  let gesperrtBei = null;
+  function scrollSperreAnpassen() {
+    const offen = [...document.querySelectorAll(".overlay")].some((o) => !o.hidden) || !vb.hidden;
+    const b = document.body;
+    if (offen && gesperrtBei === null) {
+      gesperrtBei = scrollY;
+      Object.assign(b.style, { position: "fixed", top: `-${gesperrtBei}px`, left: "0", right: "0", width: "100%" });
+    } else if (!offen && gesperrtBei !== null) {
+      const y = gesperrtBei;
+      gesperrtBei = null;
+      ["position", "top", "left", "right", "width"].forEach((k) => (b.style[k] = ""));
+      scrollTo(0, y);
+    }
+  }
+  const sperrBeobachter = new MutationObserver(scrollSperreAnpassen);
+  [...document.querySelectorAll(".overlay"), vb].forEach((e) => sperrBeobachter.observe(e, { attributes: true, attributeFilter: ["hidden"] }));
+
+  function overlayOeffnen(sel, ohneAnimation = false) {
     letzterFokus = document.activeElement;
     const o = $(sel);
+    // Nur beim Erscheinen festlegen, ob die Karte aufploppt (ein späteres Umschalten würde sie nochmal aufploppen lassen)
+    if (o.hidden) o.classList.toggle("ohne-animation", ohneAnimation);
     o.hidden = false;
     o.querySelector(".schliessen").focus();
   }
