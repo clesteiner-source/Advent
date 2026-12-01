@@ -60,9 +60,10 @@ const TUERCHEN = {
     vorschaubild: "bilder/tag1.jpg",
     titel: "Willkommen in der Weihnachtszeit",
     text: `Weihnachten auch am anderen Ende der Welt: Jeden Tag ein kleines bisschen "Wir".
-    Reminder: hol dir die App auf den Homescreen: unten auf "Teilen" und dann "zum Home-Bildschirm hinzufügen".
-    Bis gleich! Ich freu mich schon!
-    `,
+
+Reminder: hol dir die App auf den Homescreen: unten auf "Teilen" und dann "zum Home-Bildschirm hinzufügen".
+
+Bis gleich! Ich freu mich schon!`,
   },
 
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
