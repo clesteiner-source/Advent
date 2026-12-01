@@ -392,6 +392,8 @@ body[data-theme="foto"] .start {
 .bq-zeile .bq-ergebnis p { font-size: 16px; }
 .karte video.nach-video { display: block; width: 100%; height: 56vh; object-fit: contain; background: #000; border-radius: 14px; margin-top: 6px; }
 .overlay.ohne-animation, .overlay.ohne-animation .karte { animation: none; }
+.vollbild.schrumpft { background-image: none !important; }
+.vollbild.schrumpft > :not(video) { visibility: hidden; }
 .overlay.zoom-weg { transition: background-color .5s ease; background-color: rgba(0,0,0,1); }
 .overlay.zoom-weg .karte { transition: transform .5s cubic-bezier(.6, 0, .8, .4), opacity .45s ease; transform: scale(1.6); opacity: 0; }
 

@@ -844,31 +844,44 @@
   function nachVideoZeigen(tag, i) {
     const c = $("#karte-inhalt");
     c.innerHTML = "";
-    const v = el("video", { class: "nach-video", src: i.videoEnde, controls: "", playsinline: "", "webkit-playsinline": "", preload: "metadata" });
-    if (i.videobildEnde) v.poster = i.videobildEnde;
+    // Das Video in der Karte zeigt das letzte Bild, damit beim Schrumpfen nichts springt
+    const v = el("video", { class: "nach-video", src: i.videoEnde, controls: "", playsinline: "", "webkit-playsinline": "", preload: "auto" });
+    v.addEventListener("loadedmetadata", () => { try { v.currentTime = Math.max(0, v.duration - 0.1); } catch {} }, { once: true });
     const weiter = el("button", { class: "btn weiter", type: "button", text: TEXTE.weiter });
     weiter.addEventListener("click", () => { v.pause(); abschlussZeigen(tag, i); $("#tuerchen-overlay .karte").scrollTop = 0; });
     c.append(el("p", { class: "tag-label", text: `${tag}. Dezember` }), v, el("div", { class: "spiel-unten" }, weiter));
     const o = $("#tuerchen-overlay");
     o.classList.add("ohne-animation");
     overlayOeffnen("#tuerchen-overlay");
-    setTimeout(() => o.classList.remove("ohne-animation"), 1200);
-    if (reduziert) { vb.classList.add("weg"); setTimeout(() => { vb.hidden = true; }, 450); return; }
-    requestAnimationFrame(() => {
-      const r = v.getBoundingClientRect();
-      const s = Math.min(r.width / innerWidth, r.height / innerHeight);
-      const tx = r.left + (r.width - innerWidth * s) / 2;
-      const ty = r.top + (r.height - innerHeight * s) / 2;
-      vb.style.transformOrigin = "0 0";
-      vb.style.transition = "transform .65s cubic-bezier(.4, 0, .2, 1), border-radius .65s ease, opacity .25s ease .6s";
-      vb.style.borderRadius = `${14 / s}px`;
-      vb.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
-      setTimeout(() => vb.classList.add("weg"), 650);
-      setTimeout(() => {
-        vb.hidden = true;
-        vb.style.transform = vb.style.transition = vb.style.transformOrigin = vb.style.borderRadius = "";
-      }, 1000);
-    });
+    setTimeout(() => o.classList.remove("ohne-animation"), 1500);
+    vb.classList.add("schrumpft");
+    const aufraeumen = () => {
+      vb.hidden = true;
+      vb.classList.remove("schrumpft");
+      vb.style.transform = vb.style.transition = vb.style.transformOrigin = vb.style.borderRadius = "";
+    };
+    if (reduziert) { aufraeumen(); return; }
+    let gestartet = false;
+    const schrumpfen = () => {
+      if (gestartet) return;
+      gestartet = true;
+      requestAnimationFrame(() => {
+        const r = v.getBoundingClientRect();
+        const s = Math.min(r.width / innerWidth, r.height / innerHeight);
+        const tx = r.left + (r.width - innerWidth * s) / 2;
+        const ty = r.top + (r.height - innerHeight * s) / 2;
+        vb.style.transformOrigin = "0 0";
+        vb.style.transition = "transform .6s cubic-bezier(.4, 0, .2, 1), border-radius .6s ease";
+        vb.style.borderRadius = `${14 / s}px`;
+        vb.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+        setTimeout(aufraeumen, 620);
+      });
+    };
+    // Erst warten, bis das Handy den Vollbildmodus verlassen hat, dann schrumpfen
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      document.addEventListener("fullscreenchange", () => setTimeout(schrumpfen, 60), { once: true });
+      setTimeout(schrumpfen, 450);
+    } else schrumpfen();
   }
 
   // 7. Buchstabe bzw. Hinweis zeigen
