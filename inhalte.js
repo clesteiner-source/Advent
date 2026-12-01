@@ -30,6 +30,9 @@ const MUSIK_BEI_VIDEO = 50;
 // Fehlt die Datei, wird ein eingebauter Zoom-Sound gespielt.
 const TUER_SOUND = "sounds/tuer.mp3";
 
+// Text oben im Tresor (Erklärung zum Escape-Room)
+const TRESOR_TEXT = `Hier sammelst du deine Buchstaben. Mal schauen, für was die noch wichtig werden.`;
+
 // ---------------------------------------------------------------------
 //  Mögliche Typen:
 //
@@ -40,6 +43,15 @@ const TUER_SOUND = "sounds/tuer.mp3";
 //  Video:      { typ: "video", video: "videos/tag6.mp4", titel: "...", text: `...` }
 //
 //  Jeder Typ kann zusätzlich ein "bild" oder ein "video" haben.
+//
+//  Spiel-Türchen: "video" (Begrüßung) läuft beim Öffnen, danach kommt
+//  das Spiel, danach "videoEnde" (nennt den Buchstaben), dann der Buchstabe.
+//  "videobild" / "videobildEnde": Standbilder vor den Videos.
+//  Bild-Quiz: typ "bildquiz" mit "runden" (bild, ort [Breite, Länge], datum, text).
+//
+//  Tresor: "buchstabe: "A"" legt nach dem zweiten Video einen Buchstaben in den
+//  Tresor, "hinweis: `...`" einen Hinweis. Verpasste Tage kommen am
+//  nächsten Tag automatisch dazu.
 //  Videos: als .mp4 in den Ordner "videos" legen, am besten unter 25 MB
 //  (größere Dateien lässt GitHub im Browser nicht hochladen).
 //  Videos starten beim Öffnen automatisch, die Musik pausiert so lange.
@@ -64,6 +76,26 @@ const TUERCHEN = {
 Reminder: hol dir die App auf den Homescreen: unten auf "Teilen" und dann "zum Home-Bildschirm hinzufügen".
 
 Bis gleich! Ich freu mich schon!`,
+  },
+
+  2: {
+    typ: "bildquiz",
+    titel: "Wo und wann war das?",
+    text: `Vier Fotos von uns. Tipp auf die Karte, wo wir waren, und such dir den Tag aus. Mal sehen, wie gut du dich erinnerst. 💜`,
+    // Kartenausschnitt am Anfang: [Breite, Länge, Zoom]
+    kartenStart: [50.5, 6, 4],
+    runden: [
+      { bild: "bilder/tag2-1.jpg", ort: [49.4440258, 11.1255911], datum: "2025-11-13", text: "Backe Backe Kuchen: Einkaufen bei Zabo Edeka" },
+      { bild: "bilder/tag2-2.jpg", ort: [49.4661173, 11.1624668], datum: "2026-03-24", text: "Laufen nach Laufamholz!" },
+      { bild: "bilder/tag2-3.jpg", ort: [49.380938, 11.103516], datum: "2026-05-10", text: "Mit dem Radel zum Rothsee!" },
+      { bild: "bilder/tag2-4.jpg", ort: [51.8924250, 0.2323360], datum: "2026-07-02", text: "Die Schmitts geschafft nach einer Woche London!" },
+    ],
+    // Begrüßungsvideo (läuft beim Öffnen) und zweites Video nach dem Spiel (nennt den Buchstaben)
+    video: "videos/tag2.mp4",
+    videobild: "bilder/tag2-video.jpg",
+    videoEnde: "videos/tag2-ende.mp4",
+    videobildEnde: "bilder/tag2-ende-video.jpg",
+    buchstabe: "A",
   },
 
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):

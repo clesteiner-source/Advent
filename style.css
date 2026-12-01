@@ -133,6 +133,23 @@ body[data-theme="foto"] .hintergrund { display: block; }
 #musik-btn[aria-pressed="false"] .musik-aus-strich { display: inline; }
 #musik-btn[aria-pressed="false"] { opacity: .7; }
 .untertitel { margin: 2px 0 18px; font-size: 15px; opacity: .9; color: var(--text); text-shadow: 0 1px 6px rgba(0,0,0,.2); }
+/* Startbereich füllt den ersten Bildschirm, darunter Tresor (später Playlist) */
+.startbereich {
+  display: flex; flex-direction: column;
+  min-height: calc(100vh - max(18px, env(safe-area-inset-top)));
+  min-height: calc(100svh - max(18px, env(safe-area-inset-top)));
+}
+.runter-hinweis {
+  margin-top: auto; padding: 18px 0 6px; align-self: center;
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+  color: var(--titel); text-decoration: none; text-shadow: 0 1px 6px rgba(0,0,0,.25);
+}
+.runter-text { font-family: var(--titel-font); font-size: 20px; font-weight: 600; line-height: 1.1; }
+.runter-pfeil { animation: runter-wippen 1.8s ease-in-out infinite; }
+.runter-hinweis.neu .runter-text::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 6px; vertical-align: middle; border-radius: 50%; background: var(--akzent); }
+@keyframes runter-wippen { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+.unten-bereich { padding: 28px 0 12px; scroll-margin-top: 16px; }
+.unten-bereich .tresor-leiste { margin: 0; }
 .testmodus { text-align: center; font-size: 13px; margin-top: 16px; padding: 6px 10px; border-radius: 8px; background: rgba(255, 200, 0, .85); color: #3a2a00; }
 
 /* ============ Kalender & Türchen ============ */
@@ -255,9 +272,10 @@ body[data-theme="foto"] .start {
 .vollbild.weg { opacity: 0; pointer-events: none; }
 .vollbild video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .vollbild-zu {
-  position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px;
-  width: 44px; height: 44px; border-radius: 50%; border: 0;
-  background: rgba(255, 255, 255, .18); color: #fff; font-size: 28px; line-height: 1;
+  position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 2;
+  min-height: 44px; padding: 0 18px; border-radius: 14px; border: 0;
+  background: var(--karte-bg); color: var(--karte-text); font: 700 15px/1 "Nunito", sans-serif; white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0,0,0,.35);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .vollbild-ton { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); box-shadow: 0 4px 16px rgba(0,0,0,.4); }
@@ -316,6 +334,107 @@ body[data-theme="foto"] .start {
 .gutschein h2 { margin-bottom: 10px; }
 .loesung { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--karte-akzent) 10%, transparent); font-size: 17px; }
 
+/* ============ Spiel, dann Video ============ */
+.spiel-unten { margin-top: 16px; }
+.spiel-unten:empty { display: none; }
+.spiel-unten .weiter { width: 100%; min-height: 50px; font-size: 17px; }
+
+/* ============ Bild-Quiz mit Karte ============ */
+.bq { margin-top: 18px; }
+.bq-runde { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--karte-akzent); margin: 0 0 8px; }
+.karte img.bq-bild { width: 100%; height: auto; max-height: 62vh; object-fit: contain; background: rgba(0,0,0,.06); margin-bottom: 14px; }
+.bq-anleitung { font-weight: 600; margin: 0 0 8px; font-size: 16px; }
+.bq-karte {
+  position: relative; height: 300px; border-radius: 12px; overflow: hidden;
+  background: #e8e4ea; border: 1px solid rgba(0,0,0,.12); z-index: 0;
+}
+.bq-karte-klein { height: 240px; margin-bottom: 14px; }
+.bq-karte.laedt::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  border-radius: 50%; border: 3px solid rgba(0,0,0,.12); border-top-color: var(--karte-akzent);
+  animation: drehen .9s linear infinite;
+}
+.bq-fehler { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; padding: 20px; text-align: center; font-size: 15px; }
+.bq-fehler p { margin: 0; }
+.bq-unten { margin-top: 14px; display: grid; gap: 12px; }
+.bq-datum { display: grid; gap: 6px; font-weight: 600; font-size: 16px; }
+.bq-datum-feld {
+  font: inherit; font-size: 17px; min-height: 48px; padding: 8px 12px; width: 100%;
+  border-radius: 12px; border: 1.5px solid color-mix(in srgb, var(--karte-akzent) 45%, transparent);
+  background: #fff; color: var(--karte-text); -webkit-appearance: none; appearance: none;
+}
+.bq-datum-feld:focus { outline: 2px solid var(--karte-akzent); outline-offset: 1px; }
+.bq-fehlt { margin: 0; font-size: 14px; color: var(--karte-akzent); }
+.bq-unten .weiter { width: 100%; min-height: 50px; font-size: 17px; }
+.bq-ergebnis { display: grid; gap: 6px; }
+.bq-ergebnis p { margin: 0; font-size: 17px; display: flex; gap: 8px; align-items: center; }
+.bq-ergebnis p.treffer { font-weight: 800; color: var(--karte-akzent); }
+.bq-symbol { width: 1.4em; text-align: center; flex: none; }
+.bq-richtig { margin: 0; font-size: 15px; opacity: .8; }
+.bq-titel { font-family: "Cormorant Garamond", serif; font-size: 24px; font-weight: 600; margin: 0 0 10px; }
+.bq-liste { display: grid; gap: 12px; }
+.bq-zeile { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; }
+.karte .bq-zeile img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; margin: 0; }
+.bq-zeile .bq-runde { margin-bottom: 4px; }
+.bq-zeile .bq-ergebnis p { font-size: 15px; }
+.bq-nadel span {
+  display: block; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--karte-akzent); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+.bq-loesung {
+  display: grid !important; place-items: center; font-size: 20px; line-height: 1;
+  background: #fff; border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+.bq .leaflet-container { font: 12px/1.4 "Nunito", sans-serif; }
+
+.bq-satz { margin: 4px 0 0; font-size: 17px; font-weight: 600; }
+.bq .bq-zeile + .bq-karte { margin-top: 14px; }
+.bq-zeile .bq-ergebnis p { font-size: 16px; }
+.karte video.nach-video { display: block; width: 100%; height: 56vh; object-fit: contain; background: #000; border-radius: 14px; margin-top: 6px; }
+.overlay.ohne-animation, .overlay.ohne-animation .karte { animation: none; }
+.overlay.zoom-weg { transition: background-color .5s ease; background-color: rgba(0,0,0,1); }
+.overlay.zoom-weg .karte { transition: transform .5s cubic-bezier(.6, 0, .8, .4), opacity .45s ease; transform: scale(1.6); opacity: 0; }
+
+.bq .spiel-unten + .spiel-unten { margin-top: 10px; }
+
+/* ============ Tresor ============ */
+.kachel {
+  display: inline-grid; place-items: center; width: 44px; height: 50px; border-radius: 8px;
+  background: var(--karte-akzent); color: #fff;
+  font-family: "Nunito", sans-serif; font-weight: 800; font-size: 24px; line-height: 1;
+  box-shadow: 0 3px 0 rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.kachel.klein { width: 22px; height: 26px; border-radius: 5px; font-size: 14px; box-shadow: 0 2px 0 rgba(0,0,0,.25); background: var(--akzent); color: #2a1018; }
+.kachel.gross { width: 84px; height: 96px; font-size: 52px; border-radius: 14px; animation: kachel-rein .7s cubic-bezier(.3, 1.5, .5, 1) both; }
+.abschluss-buchstabe { display: grid; place-items: center; margin: 6px 0 18px; }
+.abschluss-text { text-align: center; }
+.abschluss-knoepfe { margin-top: 20px; justify-content: center; }
+@keyframes kachel-rein { from { opacity: 0; transform: translateY(-40px) rotate(-12deg) scale(.6); } }
+
+.tresor-leiste {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 10px 14px;
+  border-radius: 14px; border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.12);
+  color: var(--text); text-align: left;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.tresor-symbol { color: var(--akzent); display: grid; flex: none; }
+.tresor-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.tresor-name { font-family: var(--titel-font); font-size: 20px; font-weight: 600; color: var(--titel); line-height: 1.1; }
+.tresor-mini { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.tresor-zusatz { font-size: 13px; opacity: .85; margin-left: 4px; }
+.tresor-pfeil { font-size: 28px; opacity: .7; flex: none; }
+.tresor-leiste.neu { animation: tresor-puls 2.2s ease-in-out infinite; }
+@keyframes tresor-puls { 0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--akzent) 55%, transparent); } }
+
+.tresor-karte { text-align: center; }
+.tresor-gross { color: var(--karte-akzent); display: grid; place-items: center; margin: 4px 0 8px; }
+.tresor-intro { text-align: left; font-size: 16px; }
+.tresor-buchstaben { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 6px; }
+.tresor-buchstaben .kachel { animation: kachel-rein .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+.tresor-buchstaben .kachel.frisch { outline: 3px solid color-mix(in srgb, var(--karte-akzent) 35%, transparent); outline-offset: 3px; }
+.tresor-hinweise { text-align: left; }
+.tresor-hinweis { font-size: 16px; }
+
 /* ============ Einstellungen ============ */
 .einstellungen h2 { font-family: "Nunito", sans-serif; font-size: 22px; font-weight: 800; }
 .einstellungen h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; margin: 20px 0 10px; opacity: .7; }
@@ -347,5 +466,5 @@ body[data-theme="foto"] .start {
 .schalter input:focus-visible + .schalter-bahn { outline: 2px solid var(--karte-akzent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tuer-front, .karte, .overlay, .start, .app, .portal, .start-titel, .start-btn, .start-ton { transition: none !important; animation: none !important; }
+  .tuer-front, .karte, .overlay, .start, .app, .portal, .start-titel, .start-btn, .start-ton, .kachel, .tresor-leiste, .runter-pfeil { transition: none !important; animation: none !important; }
 }

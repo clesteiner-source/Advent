@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261201-2300">
 </head>
 <body data-theme="foto">
   <div class="hintergrund" id="hintergrund" aria-hidden="true"></div>
@@ -30,6 +30,7 @@
   </div>
 
   <main class="app" id="app" aria-hidden="true">
+    <section class="startbereich" id="startbereich">
     <header class="kopf">
       <h1>Dein Adventskalender</h1>
       <div class="kopf-knoepfe">
@@ -44,6 +45,22 @@
     <p class="untertitel" id="untertitel"></p>
     <div class="kalender" id="kalender"></div>
     <p class="testmodus" id="testmodus" hidden>Testmodus: alle Türchen sind offen</p>
+    <a class="runter-hinweis" id="runter-hinweis" href="#unten" hidden>
+      <span class="runter-text">Zum Tresor</span>
+      <svg class="runter-pfeil" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </a>
+    </section>
+
+    <section class="unten-bereich" id="unten" hidden>
+      <button class="tresor-leiste" id="tresor-leiste" type="button" hidden>
+      <span class="tresor-symbol" aria-hidden="true"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="32" height="28" rx="4"/><rect x="9" y="10" width="22" height="18" rx="2"/><circle cx="20" cy="19" r="5"/><path d="M20 14v2M20 22v2M15 19h2M23 19h2"/><path d="M9 33v3M31 33v3"/></svg></span>
+      <span class="tresor-info">
+        <span class="tresor-name">Dein Tresor</span>
+        <span class="tresor-mini" id="tresor-mini"></span>
+      </span>
+      <span class="tresor-pfeil" aria-hidden="true">›</span>
+    </button>
+    </section>
   </main>
 
   <canvas class="zoom-bild" id="zoom-bild" hidden aria-hidden="true"></canvas>
@@ -52,7 +69,7 @@
   <div class="vollbild" id="vollbild" hidden>
     <video id="vollbild-video" playsinline webkit-playsinline preload="auto"></video>
     <div class="vollbild-laden" id="vollbild-laden" hidden></div>
-    <button class="vollbild-zu" id="vollbild-zu" type="button" aria-label="Video schließen">×</button>
+    <button class="vollbild-zu" id="vollbild-zu" type="button">Überspringen →</button>
     <button class="btn vollbild-ton" id="vollbild-ton" type="button" hidden>🔊 Ton an</button>
     <div class="vollbild-leiste"><div class="vollbild-balken" id="vollbild-balken"></div></div>
   </div>
@@ -64,6 +81,17 @@
       <button class="schliessen" data-schliessen aria-label="Schließen">×</button>
       <div id="karte-inhalt"></div>
     </article>
+  </div>
+
+  <div class="overlay" id="tresor-overlay" hidden>
+    <section class="karte tresor-karte" role="dialog" aria-modal="true" aria-labelledby="tresor-titel">
+      <button class="schliessen" data-schliessen aria-label="Schließen">×</button>
+      <div class="tresor-gross" aria-hidden="true"><svg viewBox="0 0 120 110" width="120" height="110" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="104" height="88" rx="10"/><rect x="20" y="18" width="80" height="64" rx="6"/><circle cx="60" cy="50" r="17"/><circle cx="60" cy="50" r="5"/><path d="M60 33v5M60 62v5M43 50h5M72 50h5"/><path d="M88 40v20"/><path d="M22 94v8M98 94v8"/></svg></div>
+      <h2 id="tresor-titel">Der Tresor</h2>
+      <p class="text tresor-intro" id="tresor-intro"></p>
+      <div class="tresor-buchstaben" id="tresor-buchstaben"></div>
+      <div class="tresor-hinweise" id="tresor-hinweise"></div>
+    </section>
   </div>
 
   <div class="overlay" id="einstellungen-overlay" hidden>
@@ -108,7 +136,7 @@
     </section>
   </div>
 
-  <script src="inhalte.js"></script>
-  <script src="app.js"></script>
+  <script src="inhalte.js?v=20261201-2300"></script>
+  <script src="app.js?v=20261201-2300"></script>
 </body>
 </html>
