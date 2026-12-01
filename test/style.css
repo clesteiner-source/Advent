@@ -273,8 +273,9 @@ body[data-theme="foto"] .start {
 .vollbild video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .vollbild-zu {
   position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 2;
-  min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0;
-  background: rgba(255, 255, 255, .18); color: #fff; font: 600 15px/1 "Nunito", sans-serif; white-space: nowrap;
+  min-height: 44px; padding: 0 18px; border-radius: 14px; border: 0;
+  background: var(--karte-bg); color: var(--karte-text); font: 700 15px/1 "Nunito", sans-serif; white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0,0,0,.35);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .vollbild-ton { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); box-shadow: 0 4px 16px rgba(0,0,0,.4); }
