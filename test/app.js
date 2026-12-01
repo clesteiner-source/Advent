@@ -627,7 +627,8 @@
   function bildquizBauen(tag, i, videoKnopf) {
     const box = el("div", { class: "bq" });
     const runden = i.runden || [];
-    const schluessel = `${SPEICHER.bildquiz}-${tag}`;
+    // Ändern sich die Runden, startet das Quiz neu
+    const schluessel = `${SPEICHER.bildquiz}-${tag}-${runden.map((r) => r.datum).join("_")}`;
     const tipps = lies(schluessel, []);
     const start = i.kartenStart || [51.2, 10.4, 5];
 
