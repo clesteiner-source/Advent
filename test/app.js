@@ -850,10 +850,7 @@
     const weiter = el("button", { class: "btn weiter", type: "button", text: TEXTE.weiter });
     weiter.addEventListener("click", () => { v.pause(); abschlussZeigen(tag, i); $("#tuerchen-overlay .karte").scrollTop = 0; });
     c.append(el("p", { class: "tag-label", text: `${tag}. Dezember` }), v, el("div", { class: "spiel-unten" }, weiter));
-    const o = $("#tuerchen-overlay");
-    o.classList.add("ohne-animation");
-    overlayOeffnen("#tuerchen-overlay");
-    setTimeout(() => o.classList.remove("ohne-animation"), 1500);
+    overlayOeffnen("#tuerchen-overlay", true);
     vb.classList.add("schrumpft");
     const aufraeumen = () => {
       vb.hidden = true;
@@ -995,9 +992,11 @@
 
   // ---------- Overlays ----------
   let letzterFokus = null;
-  function overlayOeffnen(sel) {
+  function overlayOeffnen(sel, ohneAnimation = false) {
     letzterFokus = document.activeElement;
     const o = $(sel);
+    // Nur beim Erscheinen festlegen, ob die Karte aufploppt (ein späteres Umschalten würde sie nochmal aufploppen lassen)
+    if (o.hidden) o.classList.toggle("ohne-animation", ohneAnimation);
     o.hidden = false;
     o.querySelector(".schliessen").focus();
   }
