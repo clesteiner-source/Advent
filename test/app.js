@@ -1266,15 +1266,11 @@
   }
 
   // ---------- Start ----------
-  $("#testmodus").hidden = !TESTMODUS;
-  // Nur auf der Testseite: Antippen setzt alle Test-Spielstände zurück
-  if (TESTMODUS && P !== "advent-") {
-    $("#testmodus").textContent += " · Tippen zum Zurücksetzen";
-    $("#testmodus").style.cursor = "pointer";
-    $("#testmodus").addEventListener("click", () => {
-      try { Object.keys(localStorage).filter((k) => k.startsWith(P)).forEach((k) => localStorage.removeItem(k)); } catch {}
-      location.reload();
-    });
+  // Testseite: kein gelber Streifen. Zurücksetzen über ?reset in der Adresse
+  $("#testmodus").hidden = !TESTMODUS || P !== "advent-";
+  if (TESTMODUS && P !== "advent-" && new URLSearchParams(location.search).has("reset")) {
+    try { Object.keys(localStorage).filter((k) => k.startsWith(P)).forEach((k) => localStorage.removeItem(k)); } catch {}
+    location.replace(location.pathname);
   }
   einstellungenBauen();
   stilAnwenden();
