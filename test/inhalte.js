@@ -1,0 +1,126 @@
+// =====================================================================
+//  INHALTE DES ADVENTSKALENDERS
+//  Hier trägst du ein, was hinter den Türchen steckt.
+//  Tipp: Lade neue Türchen erst kurz vorher hoch, dann kann sie nicht
+//  vorab im Code spicken.
+// =====================================================================
+
+// Für welches Jahr gilt der Kalender? (Türchen N öffnet am N. Dezember)
+const KALENDER_JAHR = 2026;
+
+// Hintergrundfoto für den Foto-Stil (Datei in den Ordner "bilder" legen)
+const HINTERGRUND_FOTO = "../bilder/hintergrund.jpg";
+
+// Hintergrundmusik (MP3 in den Ordner "musik" legen).
+// Startet beim ersten Antippen der Seite (Browser erlauben keinen
+// automatischen Ton vorher). Leer lassen ("") = keine Musik.
+const HINTERGRUND_MUSIK = "../musik/hintergrund.mp3";
+
+// Ab welcher Sekunde die Musik startet (0 = von vorne).
+const MUSIK_START = 16;
+// Bei welcher Sekunde sie wieder von vorne anfängt (0 = am Ende der Datei).
+// Bei "Stille Nacht" kommt ab Sekunde 170 nur noch Ausklang und Stille.
+const MUSIK_ENDE = 169;
+
+// Wie laut die Musik während eines Videos weiterläuft,
+// in Prozent der normalen Lautstärke (0 = aus, 100 = gar nicht leiser).
+const MUSIK_BEI_VIDEO = 50;
+
+// Sound beim Öffnen eines Türchens (MP3 in den Ordner "sounds" legen).
+// Fehlt die Datei, wird ein eingebauter Zoom-Sound gespielt.
+const TUER_SOUND = "../sounds/tuer.mp3";
+
+// Text oben im Tresor (Erklärung zum Escape-Room)
+const TRESOR_TEXT = `Ab heute bekommst du fast jeden Tag einen Buchstaben. Sie landen hier im Tresor, schön durcheinander.
+
+Am 24. legst du sie in die richtige Reihenfolge. Dann geht der Tresor auf. Was drin ist? Verrate ich nicht. 💜`;
+
+// ---------------------------------------------------------------------
+//  Mögliche Typen:
+//
+//  Nachricht:  { typ: "nachricht", titel: "...", text: `...` }
+//  Foto:       { typ: "foto", bild: "bilder/tag5.jpg", titel: "...", text: `...` }
+//  Gutschein:  { typ: "gutschein", titel: "...", text: `...` }
+//  Rätsel:     { typ: "raetsel", titel: "...", frage: `...`, loesung: `...` }
+//  Video:      { typ: "video", video: "videos/tag6.mp4", titel: "...", text: `...` }
+//
+//  Jeder Typ kann zusätzlich ein "bild" oder ein "video" haben.
+//
+//  Erst Spiel, dann Video: Hat ein Rätsel (oder anderes Spiel) ein
+//  "video", kommt zuerst das Spiel und danach das Video im Vollbild.
+//  "videobild": Standbild, das vor dem Video zu sehen ist.
+//
+//  Tresor: "buchstabe: "A"" legt nach dem Video einen Buchstaben in den
+//  Tresor, "hinweis: `...`" einen Hinweis. Verpasste Tage kommen am
+//  nächsten Tag automatisch dazu.
+//  Videos: als .mp4 in den Ordner "videos" legen, am besten unter 25 MB
+//  (größere Dateien lässt GitHub im Browser nicht hochladen).
+//  Videos starten beim Öffnen automatisch, die Musik pausiert so lange.
+//
+//  Vorschaubild: Geöffnete Türchen zeigen ein kleines Bild.
+//  Mit "vorschaubild": "bilder/..." legst du es selbst fest.
+//  Ohne Angabe wird das Bild des Türchens genommen, bei Videos ein
+//  Standbild aus dem Video. Bei reinen Texten erscheint ein Herz.
+//  (Bei Videos ist das "vorschaubild" auch das Standbild vor dem Abspielen.)
+//  Text in `Backticks` darf über mehrere Zeilen gehen.
+//  Türchen ohne Eintrag zeigen "Hier wird noch gebastelt".
+// ---------------------------------------------------------------------
+
+const TUERCHEN = {
+  1: {
+    typ: "video",
+    video: "../videos/tag1.mp4",
+    vorschaubild: "../bilder/tag1.jpg",
+    titel: "Willkommen im Dezember",
+    text: `Ab heute wartet jeden Morgen ein kleines Türchen auf dich. 💜
+
+Tipp: Hol dir den Kalender als App auf deinen Startbildschirm 🎄
+
+📱 iPhone: In Safari unten auf Teilen (□↑) tippen und „Zum Home-Bildschirm“ wählen.`,
+  },
+
+  2: {
+    typ: "bildquiz",
+    titel: "Wo und wann war das?",
+    text: `Drei Fotos von uns. Tipp auf die Karte, wo wir waren, und such dir den Tag aus. Mal sehen, wie gut du dich erinnerst. 💜`,
+    // Kartenausschnitt am Anfang: [Breite, Länge, Zoom]
+    kartenStart: [51.2, 10.4, 5],
+    runden: [
+      { bild: "bilder/tag2-1.jpg", ort: [51.0519, 13.7416], datum: "2025-08-10" },
+      { bild: "bilder/tag2-2.jpg", ort: [52.5163, 13.3777], datum: "2025-10-03" },
+      { bild: "bilder/tag2-3.jpg", ort: [51.3397, 12.3731], datum: "2026-02-14" },
+    ],
+    video: "videos/tag2.mp4",
+    videobild: "bilder/tag2-video.jpg",
+    buchstabe: "A",
+  },
+
+  // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
+  //
+  // 2: {
+  //   typ: "gutschein",
+  //   titel: "Ein Glühwein-Abend",
+  //   text: `Einzulösen auf dem Weihnachtsmarkt deiner Wahl. Ich zahle.`,
+  // },
+  //
+  // 3: {
+  //   typ: "foto",
+  //   bild: "bilder/tag3.jpg",
+  //   titel: "Weißt du noch?",
+  //   text: `Unser erster gemeinsamer Ausflug.`,
+  // },
+  //
+  // 6: {
+  //   typ: "video",
+  //   video: "videos/tag6.mp4",
+  //   titel: "Eine kleine Videobotschaft",
+  //   text: `Ton an!`,
+  // },
+  //
+  // 4: {
+  //   typ: "raetsel",
+  //   titel: "Kleines Rätsel",
+  //   frage: `Wo haben wir uns das erste Mal geküsst?`,
+  //   loesung: `Natürlich ...`,
+  // },
+};
