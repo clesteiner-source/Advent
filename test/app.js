@@ -274,8 +274,10 @@
     hintergrundMalen(ctx, W, H);
     textMalen(ctx, $(".kopf h1"));
     textMalen(ctx, $("#untertitel"));
+    const hinweis = $("#runter-hinweis");
+    if (!hinweis.hidden) textMalen(ctx, hinweis.querySelector(".runter-text"));
     const leiste = $("#tresor-leiste");
-    if (!leiste.hidden) {
+    if (!leiste.hidden && leiste.getBoundingClientRect().top < innerHeight) {
       const r = leiste.getBoundingClientRect();
       const ls = getComputedStyle(leiste);
       rundesRechteck(ctx, r.left, r.top, r.width, r.height, parseFloat(ls.borderTopLeftRadius) || 14);
@@ -800,13 +802,19 @@
     const tage = tresorInhalt();
     const leiste = $("#tresor-leiste");
     leiste.hidden = tage.length === 0;
+    // Unterer Bereich und „Zum Tresor“ nur zeigen, wenn dort schon etwas liegt
+    const untenLeer = leiste.hidden;
+    $("#unten").hidden = untenLeer;
+    $("#runter-hinweis").hidden = untenLeer;
     const mini = $("#tresor-mini");
     mini.innerHTML = "";
     tage.filter((t) => TUERCHEN[t].buchstabe).sort((a, b) => mischWert(a) - mischWert(b))
       .forEach((t) => mini.append(el("span", { class: "kachel klein", text: TUERCHEN[t].buchstabe })));
     const hinweise = tage.filter((t) => TUERCHEN[t].hinweis).length;
     if (hinweise) mini.append(el("span", { class: "tresor-zusatz", text: `+ ${hinweise} ${TEXTE.hinweis}${hinweise > 1 ? "e" : ""}` }));
-    leiste.classList.toggle("neu", [...neuImTresor].some((t) => tage.includes(t)));
+    const istNeu = [...neuImTresor].some((t) => tage.includes(t));
+    leiste.classList.toggle("neu", istNeu);
+    $("#runter-hinweis").classList.toggle("neu", istNeu);
   }
 
   function tresorOeffnen() {
@@ -831,6 +839,10 @@
     overlayOeffnen("#tresor-overlay");
   }
   $("#tresor-leiste").addEventListener("click", tresorOeffnen);
+  $("#runter-hinweis").addEventListener("click", (e) => {
+    e.preventDefault();
+    $("#unten").scrollIntoView({ behavior: reduziert ? "auto" : "smooth", block: "start" });
+  });
 
   // ---------- Overlays ----------
   let letzterFokus = null;

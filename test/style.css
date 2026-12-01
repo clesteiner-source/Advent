@@ -133,6 +133,23 @@ body[data-theme="foto"] .hintergrund { display: block; }
 #musik-btn[aria-pressed="false"] .musik-aus-strich { display: inline; }
 #musik-btn[aria-pressed="false"] { opacity: .7; }
 .untertitel { margin: 2px 0 18px; font-size: 15px; opacity: .9; color: var(--text); text-shadow: 0 1px 6px rgba(0,0,0,.2); }
+/* Startbereich füllt den ersten Bildschirm, darunter Tresor (später Playlist) */
+.startbereich {
+  display: flex; flex-direction: column;
+  min-height: calc(100vh - max(18px, env(safe-area-inset-top)));
+  min-height: calc(100svh - max(18px, env(safe-area-inset-top)));
+}
+.runter-hinweis {
+  margin-top: auto; padding: 18px 0 6px; align-self: center;
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+  color: var(--titel); text-decoration: none; text-shadow: 0 1px 6px rgba(0,0,0,.25);
+}
+.runter-text { font-family: var(--titel-font); font-size: 20px; font-weight: 600; line-height: 1.1; }
+.runter-pfeil { animation: runter-wippen 1.8s ease-in-out infinite; }
+.runter-hinweis.neu .runter-text::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 6px; vertical-align: middle; border-radius: 50%; background: var(--akzent); }
+@keyframes runter-wippen { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+.unten-bereich { padding: 28px 0 12px; scroll-margin-top: 16px; }
+.unten-bereich .tresor-leiste { margin: 0; }
 .testmodus { text-align: center; font-size: 13px; margin-top: 16px; padding: 6px 10px; border-radius: 8px; background: rgba(255, 200, 0, .85); color: #3a2a00; }
 
 /* ============ Kalender & Türchen ============ */
@@ -438,5 +455,5 @@ body[data-theme="foto"] .start {
 .schalter input:focus-visible + .schalter-bahn { outline: 2px solid var(--karte-akzent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tuer-front, .karte, .overlay, .start, .app, .portal, .start-titel, .start-btn, .start-ton, .kachel, .tresor-leiste { transition: none !important; animation: none !important; }
+  .tuer-front, .karte, .overlay, .start, .app, .portal, .start-titel, .start-btn, .start-ton, .kachel, .tresor-leiste, .runter-pfeil { transition: none !important; animation: none !important; }
 }
