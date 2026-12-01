@@ -386,6 +386,14 @@ body[data-theme="foto"] .start {
 }
 .bq .leaflet-container { font: 12px/1.4 "Nunito", sans-serif; }
 
+.bq-satz { margin: 4px 0 0; font-size: 17px; font-weight: 600; }
+.bq .bq-zeile + .bq-karte { margin-top: 14px; }
+.bq-zeile .bq-ergebnis p { font-size: 16px; }
+.karte video.nach-video { display: block; width: 100%; height: 56vh; object-fit: contain; background: #000; border-radius: 14px; margin-top: 6px; }
+.overlay.ohne-animation, .overlay.ohne-animation .karte { animation: none; }
+.overlay.zoom-weg { transition: background-color .5s ease; background-color: rgba(0,0,0,1); }
+.overlay.zoom-weg .karte { transition: transform .5s cubic-bezier(.6, 0, .8, .4), opacity .45s ease; transform: scale(1.6); opacity: 0; }
+
 /* ============ Tresor ============ */
 .kachel {
   display: inline-grid; place-items: center; width: 44px; height: 50px; border-radius: 8px;

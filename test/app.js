@@ -25,7 +25,8 @@
     videoNochmal: "▶ Video nochmal ansehen",
     aufloesung: "Auflösung zeigen",
     buchstabeTitel: "Ein Buchstabe für deinen Tresor",
-    buchstabeText: (b) => `Das ${b} liegt jetzt sicher im Tresor. 💜`,
+    buchstabeText: (b) => `Das ${b} liegt jetzt in deinem Tresor. Den findest du ganz unten auf der Startseite: einfach runterscrollen. 💜`,
+    weiter: "Weiter",
     hinweisTitel: "Ein Hinweis für deinen Tresor",
     zumTresor: "Zum Tresor",
     hinweis: "Hinweis",
@@ -471,6 +472,7 @@
     vbBalken.style.width = "0%";
     vbTon.hidden = true;
     vbLaden.hidden = vbVideo.readyState >= 3;
+    vb.style.transform = vb.style.transition = vb.style.transformOrigin = vb.style.borderRadius = "";
     vb.classList.remove("weg");
     vb.hidden = false;
     try {
@@ -496,9 +498,10 @@
     vbVideo.pause();
     musik.laut();
     try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {}
+    const neu = tresorSammeln(vbTag);
+    if (vbInhalt.typ === "bildquiz") { nachVideoZeigen(vbTag, vbInhalt); return; }
     vb.classList.add("weg");
     setTimeout(() => { vb.hidden = true; }, 450);
-    const neu = tresorSammeln(vbTag);
     if (spielZuerst(vbInhalt) || ((vbInhalt.buchstabe || vbInhalt.hinweis) && neu)) abschlussZeigen(vbTag, vbInhalt);
     else if (vbInhalt.titel || vbInhalt.text) karteZeigen(vbTag, vbInhalt);
     else rausZoomen();
@@ -550,9 +553,7 @@
         i.text ? el("p", { class: "text", text: i.text }) : null
       ));
     } else if (i.typ === "bildquiz") {
-      if (i.titel) teile.push(el("h2", { text: i.titel }));
-      if (i.text) teile.push(el("p", { class: "text", text: i.text }));
-      teile.push(bildquizBauen(tag, i, zuerst ? videoKnopf : null));
+      teile.push(bildquizBauen(tag, i));
     } else if (i.typ === "raetsel") {
       const geloest = zuerst && gespielt.has(tag);
       const loesung = el("p", { class: "loesung", text: i.loesung || "" });
@@ -613,10 +614,10 @@
     return `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: km < 10 ? 1 : 0 }).format(km)} km`;
   }
   function ergebnisZeilen(runde, tipp) {
-    const km = entfernungKm(tipp.ort, runde.ort);
+    const km = tipp.ort ? entfernungKm(tipp.ort, runde.ort) : null;
     const tage = tageZahl(tipp.datum) - tageZahl(runde.datum);
     return el("div", { class: "bq-ergebnis" },
-      el("p", { class: km < 0.15 ? "treffer" : "" }, el("span", { class: "bq-symbol", text: "📍" }),
+      km === null ? null : el("p", { class: km < 0.15 ? "treffer" : "" }, el("span", { class: "bq-symbol", text: "📍" }),
         document.createTextNode(km < 0.15 ? TEXTE.bqOrtTreffer : TEXTE.bqOrtDaneben(abstandText(km)))),
       el("p", { class: tage === 0 ? "treffer" : "" }, el("span", { class: "bq-symbol", text: "📅" }),
         document.createTextNode(tage === 0 ? TEXTE.bqTagTreffer : TEXTE.bqTagDaneben(Math.abs(tage), tage < 0)))
@@ -624,9 +625,11 @@
   }
   const datumDeutsch = (d) => { const [j, m, t] = d.split("-"); return `${t}.${m}.${j}`; };
 
-  function bildquizBauen(tag, i, videoKnopf) {
+  function bildquizBauen(tag, i) {
     const box = el("div", { class: "bq" });
+    const setze = (...k) => box.replaceChildren(...k.filter(Boolean));
     const runden = i.runden || [];
+    const N = runden.length;
     // Ändern sich die Runden, startet das Quiz neu
     const schluessel = `${SPEICHER.bildquiz}-${tag}-${runden.map((r) => r.datum).join("_")}`;
     const tipps = lies(schluessel, []);
@@ -634,9 +637,15 @@
 
     const symbolTipp = () => window.L.divIcon({ className: "bq-nadel", html: "<span></span>", iconSize: [22, 22], iconAnchor: [11, 11] });
     const symbolLoesung = () => window.L.divIcon({ className: "bq-loesung", html: "💜", iconSize: [34, 34], iconAnchor: [17, 17] });
+    const nachOben = () => { const k = $("#tuerchen-overlay .karte"); if (k) k.scrollTop = 0; };
+    const knopf = (text, aktion, leise) => {
+      const k = el("button", { class: leise ? "btn btn-leise weiter" : "btn weiter", type: "button", text });
+      k.addEventListener("click", aktion);
+      return el("div", { class: "spiel-unten" }, k);
+    };
 
     // Karte in einen Kasten setzen. Klappt das Laden nicht, gibt es einen Knopf zum Wiederholen.
-    function karteIn(kasten, fertig) {
+    function karteIn(kasten, fertig, beiFehler) {
       karteEntfernen();
       kasten.classList.add("laedt");
       leafletLaden().then((L) => {
@@ -654,98 +663,165 @@
       }).catch(() => {
         kasten.classList.remove("laedt");
         const nochmal = el("button", { class: "btn btn-leise", type: "button", text: TEXTE.bqNochmal });
-        nochmal.addEventListener("click", () => { kasten.replaceChildren(); karteIn(kasten, fertig); });
+        nochmal.addEventListener("click", () => { kasten.replaceChildren(); karteIn(kasten, fertig, beiFehler); });
         kasten.replaceChildren(el("div", { class: "bq-fehler" }, el("p", { text: TEXTE.bqKarteFehler }), nochmal));
-        // Notausgang, damit der Buchstabe nie an der Karte hängt
-        if (videoKnopf && !box.querySelector(".weiter")) box.append(el("div", { class: "spiel-unten" }, videoKnopf()));
+        if (beiFehler) beiFehler();
       });
     }
 
+    // Nadeln und Linie einer Runde auf eine Karte setzen
+    function paarZeichnen(L, karte, r, t) {
+      L.marker(r.ort, { icon: symbolLoesung(), keyboard: false }).addTo(karte);
+      if (!t.ort) return [r.ort];
+      L.marker(t.ort, { icon: symbolTipp(), keyboard: false }).addTo(karte);
+      L.polyline([t.ort, r.ort], { color: "#7b3fa0", weight: 3, dashArray: "6 8" }).addTo(karte);
+      return [t.ort, r.ort];
+    }
+    function einpassen(L, karte, punkte) {
+      setTimeout(() => {
+        if (punkte.length > 1) karte.fitBounds(L.latLngBounds(punkte), { padding: [36, 36], maxZoom: 15 });
+        else karte.setView(punkte[0], 14);
+      }, 520);
+    }
+
+    // 1. Einleitung
+    function einleitung() {
+      setze(
+        el("h2", { text: i.titel || "" }),
+        i.text ? el("p", { class: "text", text: i.text }) : null,
+        knopf(TEXTE.weiter, () => { rundeZeigen(0); nachOben(); })
+      );
+    }
+
+    // 2. Rätsel einer Runde
     function rundeZeigen(n) {
       const r = runden[n];
-      let nadel = null;
+      let nadel = null, ohneKarte = false;
       const kasten = el("div", { class: "bq-karte" });
       const datum = el("input", { type: "date", class: "bq-datum-feld", max: new Date().toISOString().slice(0, 10) });
       const abgeben = el("button", { class: "btn weiter", type: "button", text: TEXTE.bqAbgeben });
       const hinweis = el("p", { class: "bq-fehlt", text: TEXTE.bqFehlt });
       hinweis.hidden = true;
-      const unten = el("div", { class: "bq-unten" },
-        el("label", { class: "bq-datum" }, el("span", { text: TEXTE.bqDatum }), datum), hinweis, abgeben);
-      box.replaceChildren(
-        el("p", { class: "bq-runde", text: TEXTE.bqRunde(n + 1, runden.length) }),
+      setze(
+        el("p", { class: "bq-runde", text: TEXTE.bqRunde(n + 1, N) }),
         el("img", { src: r.bild, alt: "", class: "bq-bild" }),
         el("p", { class: "bq-anleitung", text: TEXTE.bqOrt }),
-        kasten, unten
+        kasten,
+        el("div", { class: "bq-unten" }, el("label", { class: "bq-datum" }, el("span", { text: TEXTE.bqDatum }), datum), hinweis, abgeben)
       );
-
-      let L = null, karte = null;
-      karteIn(kasten, (l, k) => {
-        L = l; karte = k;
+      karteIn(kasten, (L, karte) => {
         karte.on("click", (e) => {
           if (nadel) nadel.setLatLng(e.latlng);
           else nadel = L.marker(e.latlng, { icon: symbolTipp(), draggable: true, keyboard: false }).addTo(karte);
           hinweis.hidden = true;
         });
-      });
+      }, () => { ohneKarte = true; }); // Notausgang: ohne Karte zählt nur das Datum
       datum.addEventListener("change", () => { hinweis.hidden = true; });
-
       abgeben.addEventListener("click", () => {
-        if (!nadel || !datum.value) { hinweis.hidden = false; return; }
-        const p = nadel.getLatLng();
-        tipps[n] = { ort: [p.lat, p.lng], datum: datum.value };
+        if ((!nadel && !ohneKarte) || !datum.value) { hinweis.hidden = false; return; }
+        const p = nadel ? nadel.getLatLng() : null;
+        tipps[n] = { ort: p ? [p.lat, p.lng] : null, datum: datum.value };
         schreib(schluessel, tipps);
-        // Auflösung auf derselben Karte zeigen
-        nadel.dragging && nadel.dragging.disable();
-        karte.off("click");
-        L.marker(r.ort, { icon: symbolLoesung(), keyboard: false }).addTo(karte);
-        L.polyline([tipps[n].ort, r.ort], { color: "#7b3fa0", weight: 3, dashArray: "6 8" }).addTo(karte);
-        karte.fitBounds(L.latLngBounds([tipps[n].ort, r.ort]), { padding: [40, 40], maxZoom: 15 });
-        const letzte = n + 1 >= runden.length;
-        const weiter = el("button", { class: "btn weiter", type: "button", text: letzte ? TEXTE.bqAuswertung : TEXTE.bqWeiter });
-        weiter.addEventListener("click", () => {
-          if (letzte) auswertungZeigen(); else rundeZeigen(n + 1);
-          box.scrollIntoView({ behavior: reduziert ? "auto" : "smooth", block: "start" });
-        });
-        unten.replaceChildren(
-          ergebnisZeilen(r, tipps[n]),
-          el("p", { class: "bq-richtig", text: `💜 ${datumDeutsch(r.datum)}${r.text ? " · " + r.text : ""}` }),
-          weiter
-        );
-        unten.scrollIntoView({ behavior: reduziert ? "auto" : "smooth", block: "nearest" });
+        ergebnisZeigen(n);
+        nachOben();
       });
     }
 
-    function auswertungZeigen() {
+    // 3. Auswertung einer Runde
+    function ergebnisZeigen(n) {
+      const r = runden[n];
+      const kasten = el("div", { class: "bq-karte bq-karte-klein" });
+      setze(
+        el("p", { class: "bq-runde", text: TEXTE.bqRunde(n + 1, N) }),
+        el("div", { class: "bq-zeile" }, el("img", { src: r.bild, alt: "" }), ergebnisZeilen(r, tipps[n])),
+        kasten,
+        el("p", { class: "bq-richtig", text: `💜 ${datumDeutsch(r.datum)}` }),
+        r.text ? el("p", { class: "bq-satz", text: r.text }) : null,
+        knopf(TEXTE.weiter, () => { if (n + 1 < N) rundeZeigen(n + 1); else uebersichtZeigen(); nachOben(); })
+      );
+      karteIn(kasten, (L, karte) => einpassen(L, karte, paarZeichnen(L, karte, r, tipps[n])));
+    }
+
+    // 4. Übersicht aller Runden
+    function uebersichtZeigen() {
       const kasten = el("div", { class: "bq-karte bq-karte-klein" });
       const liste = el("div", { class: "bq-liste" });
       runden.forEach((r, n) => {
         if (!tipps[n]) return;
         liste.append(el("div", { class: "bq-zeile" },
           el("img", { src: r.bild, alt: "" }),
-          el("div", {}, el("p", { class: "bq-runde", text: TEXTE.bqRunde(n + 1, runden.length) }), ergebnisZeilen(r, tipps[n]))));
+          el("div", {}, el("p", { class: "bq-runde", text: TEXTE.bqRunde(n + 1, N) }), ergebnisZeilen(r, tipps[n]))));
       });
-      box.replaceChildren(el("h3", { class: "bq-titel", text: TEXTE.bqErgebnisTitel }), kasten, liste);
-      if (videoKnopf) box.append(el("div", { class: "spiel-unten" }, videoKnopf()));
+      const fertig = gespielt.has(tag) && gesammelt.has(tag);
+      setze(
+        el("h3", { class: "bq-titel", text: TEXTE.bqErgebnisTitel }), kasten, liste,
+        fertig ? knopf(TEXTE.videoNochmal, () => videoAbspielen(tag, i), true) : knopf(TEXTE.weiter, zumVideo)
+      );
       karteIn(kasten, (L, karte) => {
         const punkte = [];
-        runden.forEach((r, n) => {
-          if (!tipps[n]) return;
-          L.marker(tipps[n].ort, { icon: symbolTipp(), keyboard: false }).addTo(karte);
-          L.marker(r.ort, { icon: symbolLoesung(), keyboard: false }).addTo(karte);
-          L.polyline([tipps[n].ort, r.ort], { color: "#7b3fa0", weight: 3, dashArray: "6 8" }).addTo(karte);
-          punkte.push(tipps[n].ort, r.ort);
-        });
-        if (punkte.length) setTimeout(() => karte.fitBounds(L.latLngBounds(punkte), { padding: [30, 30], maxZoom: 14 }), 500);
+        runden.forEach((r, n) => { if (tipps[n]) punkte.push(...paarZeichnen(L, karte, r, tipps[n])); });
+        if (punkte.length) einpassen(L, karte, punkte);
       });
+    }
+
+    // 5. Zoom-Sound, Karte fliegt weg, Video im Vollbild
+    function zumVideo() {
+      gespielt.add(tag);
+      schreib(SPEICHER.gespielt, [...gespielt]);
+      ton.zoom();
+      vollbildVorbereiten(i);
+      const o = $("#tuerchen-overlay");
+      o.classList.add("zoom-weg");
+      setTimeout(() => {
+        o.hidden = true;
+        o.classList.remove("zoom-weg");
+        karteEntfernen();
+        vollbildStarten(tag, i);
+      }, reduziert ? 0 : 520);
     }
 
     const fertigeRunden = runden.filter((_, n) => tipps[n]).length;
     // Bauen, sobald der Kasten auf der Seite steht
-    requestAnimationFrame(() => (fertigeRunden >= runden.length ? auswertungZeigen() : rundeZeigen(fertigeRunden)));
+    requestAnimationFrame(() => {
+      if (fertigeRunden === 0) einleitung();
+      else if (fertigeRunden >= N) uebersichtZeigen();
+      else rundeZeigen(fertigeRunden);
+    });
     return box;
   }
 
-  // Nach dem Video: Buchstabe bzw. Hinweis zeigen
+  // 6. Nach dem Video: Video schrumpft in die Karte, darunter „Weiter“
+  function nachVideoZeigen(tag, i) {
+    const c = $("#karte-inhalt");
+    c.innerHTML = "";
+    const v = el("video", { class: "nach-video", src: i.video, controls: "", playsinline: "", "webkit-playsinline": "", preload: "metadata" });
+    if (i.videobild) v.poster = i.videobild;
+    const weiter = el("button", { class: "btn weiter", type: "button", text: TEXTE.weiter });
+    weiter.addEventListener("click", () => { v.pause(); abschlussZeigen(tag, i); $("#tuerchen-overlay .karte").scrollTop = 0; });
+    c.append(el("p", { class: "tag-label", text: `${tag}. Dezember` }), v, el("div", { class: "spiel-unten" }, weiter));
+    const o = $("#tuerchen-overlay");
+    o.classList.add("ohne-animation");
+    overlayOeffnen("#tuerchen-overlay");
+    setTimeout(() => o.classList.remove("ohne-animation"), 1200);
+    if (reduziert) { vb.classList.add("weg"); setTimeout(() => { vb.hidden = true; }, 450); return; }
+    requestAnimationFrame(() => {
+      const r = v.getBoundingClientRect();
+      const s = Math.min(r.width / innerWidth, r.height / innerHeight);
+      const tx = r.left + (r.width - innerWidth * s) / 2;
+      const ty = r.top + (r.height - innerHeight * s) / 2;
+      vb.style.transformOrigin = "0 0";
+      vb.style.transition = "transform .65s cubic-bezier(.4, 0, .2, 1), border-radius .65s ease, opacity .25s ease .6s";
+      vb.style.borderRadius = `${14 / s}px`;
+      vb.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+      setTimeout(() => vb.classList.add("weg"), 650);
+      setTimeout(() => {
+        vb.hidden = true;
+        vb.style.transform = vb.style.transition = vb.style.transformOrigin = vb.style.borderRadius = "";
+      }, 1000);
+    });
+  }
+
+  // 7. Buchstabe bzw. Hinweis zeigen
   function abschlussZeigen(tag, i) {
     const c = $("#karte-inhalt");
     c.innerHTML = "";
@@ -765,12 +841,17 @@
     const knoepfe = el("div", { class: "zeile abschluss-knoepfe" });
     if (i.buchstabe || i.hinweis) {
       const zt = el("button", { class: "btn", type: "button", text: TEXTE.zumTresor });
-      zt.addEventListener("click", () => { $("#tuerchen-overlay").hidden = true; rausZoomen(); tresorOeffnen(); });
+      zt.addEventListener("click", () => {
+        overlaysSchliessen();
+        setTimeout(() => $("#unten").scrollIntoView({ behavior: reduziert ? "auto" : "smooth", block: "start" }), 450);
+      });
       knoepfe.append(zt);
     }
-    const nochmal = el("button", { class: "btn btn-leise", type: "button", text: TEXTE.videoNochmal });
-    nochmal.addEventListener("click", () => videoAbspielen(tag, i));
-    knoepfe.append(nochmal);
+    if (i.typ !== "bildquiz") {
+      const nochmal = el("button", { class: "btn btn-leise", type: "button", text: TEXTE.videoNochmal });
+      nochmal.addEventListener("click", () => videoAbspielen(tag, i));
+      knoepfe.append(nochmal);
+    }
     teile.push(knoepfe);
     c.append(...teile);
     overlayOeffnen("#tuerchen-overlay");

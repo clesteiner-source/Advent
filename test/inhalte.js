@@ -31,9 +31,7 @@ const MUSIK_BEI_VIDEO = 50;
 const TUER_SOUND = "../sounds/tuer.mp3";
 
 // Text oben im Tresor (Erklärung zum Escape-Room)
-const TRESOR_TEXT = `Ab heute bekommst du fast jeden Tag einen Buchstaben. Sie landen hier im Tresor, schön durcheinander.
-
-Am 24. legst du sie in die richtige Reihenfolge. Dann geht der Tresor auf. Was drin ist? Verrate ich nicht. 💜`;
+const TRESOR_TEXT = `Hier sammelst du deine Buchstaben. Mal schauen, für was die noch wichtig werden.`;
 
 // ---------------------------------------------------------------------
 //  Mögliche Typen:
