@@ -858,24 +858,23 @@
     const aufraeumen = () => {
       vb.hidden = true;
       vb.classList.remove("schrumpft");
-      vb.style.transform = vb.style.transition = vb.style.transformOrigin = vb.style.borderRadius = "";
+      ["transition", "top", "left", "width", "height", "right", "bottom", "borderRadius"].forEach((k) => (vb.style[k] = ""));
     };
     if (reduziert) { aufraeumen(); return; }
+    // Morph: Der Vollbild-Rahmen verwandelt sich genau in das Video in der Karte (die Karte liegt schon dahinter)
     let gestartet = false;
     const schrumpfen = () => {
       if (gestartet) return;
       gestartet = true;
-      requestAnimationFrame(() => {
+      Object.assign(vb.style, { transition: "none", top: "0px", left: "0px", right: "auto", bottom: "auto", width: innerWidth + "px", height: innerHeight + "px", borderRadius: "0px" });
+      requestAnimationFrame(() => requestAnimationFrame(() => {
         const r = v.getBoundingClientRect();
-        const s = Math.min(r.width / innerWidth, r.height / innerHeight);
-        const tx = r.left + (r.width - innerWidth * s) / 2;
-        const ty = r.top + (r.height - innerHeight * s) / 2;
-        vb.style.transformOrigin = "0 0";
-        vb.style.transition = "transform .6s cubic-bezier(.4, 0, .2, 1), border-radius .6s ease";
-        vb.style.borderRadius = `${14 / s}px`;
-        vb.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
-        setTimeout(aufraeumen, 620);
-      });
+        Object.assign(vb.style, {
+          transition: "top .6s cubic-bezier(.4, 0, .2, 1), left .6s cubic-bezier(.4, 0, .2, 1), width .6s cubic-bezier(.4, 0, .2, 1), height .6s cubic-bezier(.4, 0, .2, 1), border-radius .6s ease",
+          top: r.top + "px", left: r.left + "px", width: r.width + "px", height: r.height + "px", borderRadius: "14px",
+        });
+        setTimeout(aufraeumen, 640);
+      }));
     };
     // Erst warten, bis das Handy den Vollbildmodus verlassen hat, dann schrumpfen
     if (document.fullscreenElement || document.webkitFullscreenElement) {
