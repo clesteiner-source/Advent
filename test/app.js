@@ -992,6 +992,24 @@
 
   // ---------- Overlays ----------
   let letzterFokus = null;
+  // Startseite nicht scrollbar, solange eine Karte oder ein Video offen ist
+  let gesperrtBei = null;
+  function scrollSperreAnpassen() {
+    const offen = [...document.querySelectorAll(".overlay")].some((o) => !o.hidden) || !vb.hidden;
+    const b = document.body;
+    if (offen && gesperrtBei === null) {
+      gesperrtBei = scrollY;
+      Object.assign(b.style, { position: "fixed", top: `-${gesperrtBei}px`, left: "0", right: "0", width: "100%" });
+    } else if (!offen && gesperrtBei !== null) {
+      const y = gesperrtBei;
+      gesperrtBei = null;
+      ["position", "top", "left", "right", "width"].forEach((k) => (b.style[k] = ""));
+      scrollTo(0, y);
+    }
+  }
+  const sperrBeobachter = new MutationObserver(scrollSperreAnpassen);
+  [...document.querySelectorAll(".overlay"), vb].forEach((e) => sperrBeobachter.observe(e, { attributes: true, attributeFilter: ["hidden"] }));
+
   function overlayOeffnen(sel, ohneAnimation = false) {
     letzterFokus = document.activeElement;
     const o = $(sel);
