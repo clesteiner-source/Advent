@@ -89,8 +89,11 @@ Bis gleich! Ich freu mich schon!`,
       { bild: "bilder/tag2-3.jpg", ort: [49.380938, 11.103516], datum: "2026-05-10", text: "Mit dem Radel zum Rothsee!" },
       { bild: "bilder/tag2-4.jpg", ort: [51.8924250, 0.2323360], datum: "2026-07-02", text: "Die Schmitts geschafft nach einer Woche London!" },
     ],
+    // Begrüßungsvideo (läuft beim Öffnen) und zweites Video nach dem Spiel (nennt den Buchstaben)
     video: "videos/tag2.mp4",
     videobild: "bilder/tag2-video.jpg",
+    videoEnde: "videos/tag2-ende.mp4",
+    videobildEnde: "bilder/tag2-ende-video.jpg",
     buchstabe: "A",
   },
 

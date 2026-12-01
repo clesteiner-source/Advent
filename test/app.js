@@ -16,7 +16,7 @@
   const P = (typeof window.ADVENT_SPEICHER_PREFIX === "string" ? window.ADVENT_SPEICHER_PREFIX : "") + "advent-";
   const SPEICHER = {
     einstellungen: P + "einstellungen", offen: P + "offen", foto: P + "eigenes-foto",
-    gespielt: P + "gespielt", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz",
+    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz",
   };
 
   // Kurze Texte der Oberfläche
@@ -62,8 +62,9 @@
   const gespielt = new Set(lies(SPEICHER.gespielt, []));
   const gesammelt = new Set(lies(SPEICHER.tresor, []));
   const neuImTresor = new Set(lies(SPEICHER.tresorNeu, []));
-  // Spiel/Inhalt zuerst, danach das Video
-  const spielZuerst = (i) => !!(i && i.video && i.typ !== "video");
+  // Türchen mit Spiel: Begrüßungsvideo (video) → Spiel → zweites Video (videoEnde) → Buchstabe
+  const hatEndVideo = (i) => !!(i && i.videoEnde);
+  const startGesehen = new Set(lies(SPEICHER.startGesehen, []));
 
   // ---------- Datum / Testmodus ----------
   const params = new URLSearchParams(location.search);
@@ -146,7 +147,7 @@
     }
     medium.addEventListener("error", symbol);
     innen.replaceChildren(medium);
-    if (i.video && !spielZuerst(i)) innen.append(el("span", { class: "play-zeichen", text: "▶" }));
+    if (i.video) innen.append(el("span", { class: "play-zeichen", text: "▶" }));
     innen.classList.add("mit-bild");
   }
 
@@ -174,7 +175,8 @@
       schreib(SPEICHER.offen, [...offen]);
       untertitelSetzen();
     }
-    const istVideo = !!inhalt.video && !spielZuerst(inhalt);
+    // Begrüßungsvideo; bei Spiel-Türchen nur beim ersten Mal automatisch
+    const istVideo = !!inhalt.video && !(hatEndVideo(inhalt) && startGesehen.has(tag));
     if (istVideo) vollbildVorbereiten(inhalt);
     // Beim ersten Mal erst die Tür aufgehen lassen, dann reinzoomen
     reinZoomen(tuer, ersteMal ? 550 : 60, istVideo).then(() => {
@@ -422,19 +424,21 @@
   const vbVideo = $("#vollbild-video");
   const vbTon = $("#vollbild-ton");
   const vbBalken = $("#vollbild-balken");
-  let vbAktiv = false, vbTag = null, vbInhalt = null;
+  let vbAktiv = false, vbTag = null, vbInhalt = null, vbPhase = "start";
 
   const vbLaden = $("#vollbild-laden");
 
   // Video und Standbild schon vorher laden, damit beim Öffnen nichts schwarz bleibt
-  function videoQuelleSetzen(i) {
-    const ziel = new URL(i.video, location.href).href;
+  const videoDatei = (i, phase) => (phase === "ende" ? i.videoEnde : i.video);
+  function videoQuelleSetzen(i, phase = "start") {
+    const datei = videoDatei(i, phase);
+    const ziel = new URL(datei, location.href).href;
     if (vbVideo.src !== ziel) {
       vbVideo.preload = "auto";
-      vbVideo.src = i.video;
+      vbVideo.src = datei;
       vbVideo.load();
     }
-    const standbild = i.videobild || (spielZuerst(i) ? "" : i.vorschaubild);
+    const standbild = phase === "ende" ? i.videobildEnde : (i.videobild || i.vorschaubild);
     if (standbild) {
       vbVideo.poster = standbild;
       vb.style.backgroundImage = `url("${standbild}")`;
@@ -456,9 +460,9 @@
   vbVideo.addEventListener("waiting", () => { if (vbAktiv) vbLaden.hidden = false; });
   vbVideo.addEventListener("playing", () => { vbLaden.hidden = true; });
 
-  function vollbildVorbereiten(i) {
+  function vollbildVorbereiten(i, phase = "start") {
     vbAktiv = false;
-    videoQuelleSetzen(i);
+    videoQuelleSetzen(i, phase);
     vbVideo.muted = false;
     vbVideo.volume = 0;
     // Noch während des Antippens einmal anspielen: so erlaubt auch das iPhone später den Ton
@@ -467,8 +471,8 @@
     }).catch(() => {});
   }
 
-  function vollbildStarten(tag, i) {
-    vbTag = tag; vbInhalt = i; vbAktiv = true;
+  function vollbildStarten(tag, i, phase = "start") {
+    vbTag = tag; vbInhalt = i; vbPhase = phase; vbAktiv = true;
     vbBalken.style.width = "0%";
     vbTon.hidden = true;
     vbLaden.hidden = vbVideo.readyState >= 3;
@@ -498,19 +502,45 @@
     vbVideo.pause();
     musik.laut();
     try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {}
-    const neu = tresorSammeln(vbTag);
-    if (vbInhalt.typ === "bildquiz") { nachVideoZeigen(vbTag, vbInhalt); return; }
+    // Zweites Video: Buchstabe in den Tresor, Video schrumpft in die Karte
+    if (vbPhase === "ende") { tresorSammeln(vbTag); nachVideoZeigen(vbTag, vbInhalt); return; }
     vb.classList.add("weg");
     setTimeout(() => { vb.hidden = true; }, 450);
-    if (spielZuerst(vbInhalt) || ((vbInhalt.buchstabe || vbInhalt.hinweis) && neu)) abschlussZeigen(vbTag, vbInhalt);
+    // Begrüßungsvideo eines Spiel-Türchens: danach kommt die Karte mit dem Spiel
+    if (hatEndVideo(vbInhalt)) {
+      startGesehen.add(vbTag);
+      schreib(SPEICHER.startGesehen, [...startGesehen]);
+      karteZeigen(vbTag, vbInhalt);
+      return;
+    }
+    const neu = tresorSammeln(vbTag);
+    if ((vbInhalt.buchstabe || vbInhalt.hinweis) && neu) abschlussZeigen(vbTag, vbInhalt);
     else if (vbInhalt.titel || vbInhalt.text) karteZeigen(vbTag, vbInhalt);
     else rausZoomen();
   }
 
-  function videoAbspielen(tag, i) {
+  function videoAbspielen(tag, i, phase = "start") {
     $("#tuerchen-overlay").hidden = true;
-    vollbildVorbereiten(i);
-    vollbildStarten(tag, i);
+    karteEntfernen();
+    vollbildVorbereiten(i, phase);
+    vollbildStarten(tag, i, phase);
+  }
+
+  // Spiel geschafft: Zoom-Sound, Karte fliegt weg, zweites Video. Ohne zweites Video gleich der Buchstabe.
+  function spielEnde(tag, i) {
+    gespielt.add(tag);
+    schreib(SPEICHER.gespielt, [...gespielt]);
+    if (!hatEndVideo(i)) { tresorSammeln(tag); abschlussZeigen(tag, i); return; }
+    ton.zoom();
+    vollbildVorbereiten(i, "ende");
+    const o = $("#tuerchen-overlay");
+    o.classList.add("zoom-weg");
+    setTimeout(() => {
+      o.hidden = true;
+      o.classList.remove("zoom-weg");
+      karteEntfernen();
+      vollbildStarten(tag, i, "ende");
+    }, reduziert ? 0 : 520);
   }
 
   vbVideo.addEventListener("ended", vollbildBeenden);
@@ -526,8 +556,8 @@
     const c = $("#karte-inhalt");
     c.innerHTML = "";
     const teile = [el("p", { class: "tag-label", text: `${tag}. Dezember` })];
-    const zuerst = spielZuerst(i);
-    if (i.video && !zuerst) {
+    const zuerst = hatEndVideo(i);
+    if (i.video && i.typ !== "bildquiz") {
       const nochmal = el("button", { class: "btn btn-leise nochmal", type: "button", text: TEXTE.videoNochmal });
       nochmal.addEventListener("click", () => videoAbspielen(tag, i));
       teile.push(nochmal);
@@ -537,12 +567,12 @@
     // Ohne Video kommt der Buchstabe gleich beim Öffnen in den Tresor
     if (!i.video) tresorSammeln(tag);
 
-    // Knopf unter dem Spiel: beim ersten Mal weiter zum Video, danach nochmal ansehen
+    // Knopf unter dem Spiel: beim ersten Mal weiter, danach das zweite Video nochmal ansehen
     const videoKnopf = () => {
       const schonGesehen = gespielt.has(tag) && (gesammelt.has(tag) || !(i.buchstabe || i.hinweis));
       const k = el("button", { class: schonGesehen ? "btn btn-leise weiter" : "btn weiter", type: "button",
-        text: schonGesehen ? TEXTE.videoNochmal : TEXTE.weiterZumVideo });
-      k.addEventListener("click", () => { gespielt.add(tag); schreib(SPEICHER.gespielt, [...gespielt]); videoAbspielen(tag, i); });
+        text: schonGesehen ? TEXTE.videoNochmal : TEXTE.weiter });
+      k.addEventListener("click", () => (schonGesehen ? videoAbspielen(tag, i, "ende") : spielEnde(tag, i)));
       return k;
     };
 
@@ -686,7 +716,13 @@
 
     // 1. Einleitung
     function einleitung() {
+      let nochmal = null;
+      if (i.video) {
+        nochmal = el("button", { class: "btn btn-leise nochmal", type: "button", text: TEXTE.videoNochmal });
+        nochmal.addEventListener("click", () => videoAbspielen(tag, i, "start"));
+      }
       setze(
+        nochmal,
         el("h2", { text: i.titel || "" }),
         i.text ? el("p", { class: "text", text: i.text }) : null,
         knopf(TEXTE.weiter, () => { rundeZeigen(0); nachOben(); })
@@ -755,29 +791,13 @@
       const fertig = gespielt.has(tag) && gesammelt.has(tag);
       setze(
         el("h3", { class: "bq-titel", text: TEXTE.bqErgebnisTitel }), kasten, liste,
-        fertig ? knopf(TEXTE.videoNochmal, () => videoAbspielen(tag, i), true) : knopf(TEXTE.weiter, zumVideo)
+        fertig ? knopf(TEXTE.videoNochmal, () => videoAbspielen(tag, i, hatEndVideo(i) ? "ende" : "start"), true) : knopf(TEXTE.weiter, () => spielEnde(tag, i))
       );
       karteIn(kasten, (L, karte) => {
         const punkte = [];
         runden.forEach((r, n) => { if (tipps[n]) punkte.push(...paarZeichnen(L, karte, r, tipps[n])); });
         if (punkte.length) einpassen(L, karte, punkte);
       });
-    }
-
-    // 5. Zoom-Sound, Karte fliegt weg, Video im Vollbild
-    function zumVideo() {
-      gespielt.add(tag);
-      schreib(SPEICHER.gespielt, [...gespielt]);
-      ton.zoom();
-      vollbildVorbereiten(i);
-      const o = $("#tuerchen-overlay");
-      o.classList.add("zoom-weg");
-      setTimeout(() => {
-        o.hidden = true;
-        o.classList.remove("zoom-weg");
-        karteEntfernen();
-        vollbildStarten(tag, i);
-      }, reduziert ? 0 : 520);
     }
 
     const fertigeRunden = runden.filter((_, n) => tipps[n]).length;
@@ -794,8 +814,8 @@
   function nachVideoZeigen(tag, i) {
     const c = $("#karte-inhalt");
     c.innerHTML = "";
-    const v = el("video", { class: "nach-video", src: i.video, controls: "", playsinline: "", "webkit-playsinline": "", preload: "metadata" });
-    if (i.videobild) v.poster = i.videobild;
+    const v = el("video", { class: "nach-video", src: i.videoEnde, controls: "", playsinline: "", "webkit-playsinline": "", preload: "metadata" });
+    if (i.videobildEnde) v.poster = i.videobildEnde;
     const weiter = el("button", { class: "btn weiter", type: "button", text: TEXTE.weiter });
     weiter.addEventListener("click", () => { v.pause(); abschlussZeigen(tag, i); $("#tuerchen-overlay .karte").scrollTop = 0; });
     c.append(el("p", { class: "tag-label", text: `${tag}. Dezember` }), v, el("div", { class: "spiel-unten" }, weiter));
@@ -847,9 +867,9 @@
       });
       knoepfe.append(zt);
     }
-    if (i.typ !== "bildquiz") {
+    if (!hatEndVideo(i)) {
       const nochmal = el("button", { class: "btn btn-leise", type: "button", text: TEXTE.videoNochmal });
-      nochmal.addEventListener("click", () => videoAbspielen(tag, i));
+      nochmal.addEventListener("click", () => videoAbspielen(tag, i, hatEndVideo(i) ? "ende" : "start"));
       knoepfe.append(nochmal);
     }
     teile.push(knoepfe);
