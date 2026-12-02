@@ -177,7 +177,7 @@
     }
     medium.addEventListener("error", symbol);
     innen.replaceChildren(medium);
-    if (i.video && i.typ !== "bildquiz") innen.append(el("span", { class: "play-zeichen", text: "▶" }));
+    if (i.video && i.typ !== "bildquiz" && i.typ !== "emojiquiz") innen.append(el("span", { class: "play-zeichen", text: "▶" }));
     innen.classList.add("mit-bild");
   }
 
