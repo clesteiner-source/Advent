@@ -98,6 +98,38 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "A",
   },
 
+  3: {
+    typ: "emojiquiz",
+    titel: "Emoji-Rätsel",
+    text: `Hinter ein paar Emojis versteckt sich heute ein Wort. Jedes Emoji ist ein Stück davon. Zum Beispiel: 🌧️ + 🏹 = Regen + Bogen = Regenbogen. Und jetzt du!`,
+    knopf: "Los geht's",
+    frage: "Welches Wort versteckt sich dahinter?",
+    loesung: "Tegernsee",
+    // Was sonst noch als richtig zählt (Groß/klein und kleine Tippfehler sind sowieso egal)
+    erlaubt: ["Tegern See", "Tegern"],
+    // Nach jedem „Komm nicht drauf“ kommt die nächste Stufe
+    stufen: [
+      { emojis: "☕☺️👀" },
+      { emojis: "☕☺️🚣🏻‍♀️", text: "Vielleicht jetzt?" },
+      { emojis: "☕☺️🚣🏻‍♀️", text: "Vielleicht jetzt?", tipp: "Kleiner Tipp: Es war ein Trip." },
+      { emojis: "☕☺️🚣🏻‍♀️", text: "Vielleicht jetzt?", tipp: "Noch ein Tipp: Fahrradtour 🚲" },
+    ],
+    auswahlText: "Okay, okay … welcher See war's?",
+    auswahl: ["Schliersee", "Tegernsee", "Chiemsee", "Starnberger See"],
+    richtigText: "Jaaa, der Tegernsee! 💜",
+    // Best-of wie eine Insta-Story (Bilder oder kurze MP4s, optional mit Text: { bild: "...", text: "..." })
+    story: {
+      titel: "Hier ein kleines Best-of:",
+      sekunden: 5,
+      bilder: ["bilder/tag3-1.jpg", "bilder/tag3-2.jpg", "bilder/tag3-3.jpg", "bilder/tag3-4.jpg", "bilder/tag3-5.jpg", "bilder/tag3-6.jpg", "bilder/tag3-7.jpg", "bilder/tag3-8.jpg"],
+    },
+    video: "videos/tag3.mp4",
+    videobild: "bilder/tag3-video.jpg",
+    videoEnde: "videos/tag3-ende.mp4",
+    videobildEnde: "bilder/tag3-ende-video.jpg",
+    buchstabe: "T",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {

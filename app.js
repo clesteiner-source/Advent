@@ -16,7 +16,7 @@
   const P = (typeof window.ADVENT_SPEICHER_PREFIX === "string" ? window.ADVENT_SPEICHER_PREFIX : "") + "advent-";
   const SPEICHER = {
     einstellungen: P + "einstellungen", offen: P + "offen", foto: P + "eigenes-foto",
-    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz",
+    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz",
   };
 
   // Kurze Texte der Oberfläche
@@ -46,6 +46,13 @@
     bqTagDaneben: (n, frueh) => `${n} ${n === 1 ? "Tag" : "Tage"} zu ${frueh ? "früh" : "spät"}`,
     bqKarteFehler: "Die Karte lädt gerade nicht. Schau mal, ob du Internet hast.",
     bqNochmal: "Nochmal versuchen",
+    // Emoji-Rätsel
+    eqLos: "Los geht's",
+    eqPlatzhalter: "Deine Antwort …",
+    eqPruefen: "Prüfen",
+    eqNichtDrauf: "Komm nicht drauf",
+    eqFalsch: "Knapp daneben, probier's nochmal!",
+    eqStoryNochmal: "Best-of nochmal ansehen",
   };
 
   // ---------- Speicher (sicher, falls localStorage blockiert ist) ----------
@@ -130,7 +137,7 @@
   // Vorschau im geöffneten Türchen:
   // 1. "vorschaubild" aus inhalte.js, 2. sonst das Bild, 3. sonst ein Standbild aus dem Video,
   // 4. sonst ein Symbol passend zum Typ
-  const SYMBOLE = { nachricht: "♥", gutschein: "🎟️", raetsel: "❓", video: "▶", foto: "♥" };
+  const SYMBOLE = { emojiquiz: "❓", nachricht: "♥", gutschein: "🎟️", raetsel: "❓", video: "▶", foto: "♥" };
   // Gezeichnete Mini-Karte mit 💜-Pin als Vorschaubild für das Bild-Quiz
   const KARTEN_VORSCHAU = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240">
 <rect width="200" height="240" fill="#f2efe9"/>
@@ -580,7 +587,7 @@
     c.innerHTML = "";
     const teile = [el("p", { class: "tag-label", text: `${tag}. Dezember` })];
     const zuerst = hatEndVideo(i);
-    if (i.video && i.typ !== "bildquiz") {
+    if (i.video && i.typ !== "bildquiz" && i.typ !== "emojiquiz") {
       const nochmal = el("button", { class: "btn btn-leise nochmal", type: "button", text: TEXTE.videoNochmal });
       nochmal.addEventListener("click", () => videoAbspielen(tag, i));
       teile.push(nochmal);
@@ -607,6 +614,8 @@
       ));
     } else if (i.typ === "bildquiz") {
       teile.push(bildquizBauen(tag, i));
+    } else if (i.typ === "emojiquiz") {
+      teile.push(emojiquizBauen(tag, i));
     } else if (i.typ === "raetsel") {
       const geloest = zuerst && gespielt.has(tag);
       const loesung = el("p", { class: "loesung", text: i.loesung || "" });
@@ -838,6 +847,260 @@
       else rundeZeigen(fertigeRunden);
     });
     return box;
+  }
+
+
+  // ---------- Emoji-Rätsel mit Tipps in Stufen ----------
+  // Vergleich ohne Groß/klein, Leerzeichen, Satzzeichen; kleine Tippfehler zählen trotzdem
+  const normal = (t) => String(t || "").toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]/g, "");
+  function abstand(a, b) {
+    const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let x = 1; x <= a.length; x++) {
+      let vorher = d[0]; d[0] = x;
+      for (let y = 1; y <= b.length; y++) {
+        const tmp = d[y];
+        d[y] = Math.min(d[y] + 1, d[y - 1] + 1, vorher + (a[x - 1] === b[y - 1] ? 0 : 1));
+        vorher = tmp;
+      }
+    }
+    return d[b.length];
+  }
+  function antwortPasst(eingabe, erlaubt) {
+    const e = normal(eingabe);
+    if (e.length < 3) return false;
+    return erlaubt.some((w) => {
+      const z = normal(w);
+      if (!z) return false;
+      if (e.includes(z)) return true; // z. B. „am Tegernsee“
+      return abstand(e, z) <= (z.length >= 7 ? 2 : 1);
+    });
+  }
+
+  function emojiquizBauen(tag, i) {
+    const box = el("div", { class: "eq" });
+    const setze = (...k) => box.replaceChildren(...k.filter(Boolean));
+    const stufen = i.stufen || [];
+    const erlaubt = [i.loesung, ...(i.erlaubt || [])].filter(Boolean);
+    const schluessel = `${SPEICHER.emojiquiz}-${tag}-${normal(i.loesung)}`;
+    const stand = Object.assign({ stufe: 0, geloest: false }, lies(schluessel, {}));
+    const merken = () => schreib(schluessel, stand);
+    const nachOben = () => { const k = $("#tuerchen-overlay .karte"); if (k) k.scrollTop = 0; };
+    const knopf = (text, aktion, leise) => {
+      const k = el("button", { class: leise ? "btn btn-leise weiter" : "btn weiter", type: "button", text });
+      k.addEventListener("click", aktion);
+      return el("div", { class: "spiel-unten" }, k);
+    };
+    const videoNochmal = (phase) => {
+      const k = el("button", { class: "btn btn-leise nochmal", type: "button", text: TEXTE.videoNochmal });
+      k.addEventListener("click", () => videoAbspielen(tag, i, phase));
+      return k;
+    };
+    const emojis = (s) => el("p", { class: "eq-emojis", text: s.emojis || "" });
+    const fertig = () => { if (!gespielt.has(tag)) spielEnde(tag, i); };
+    const hatStory = () => i.story && (i.story.bilder || []).length;
+
+    // 1. Einleitung mit Beispiel
+    function einleitung() {
+      setze(
+        i.video ? videoNochmal("start") : null,
+        el("h2", { text: i.titel || "" }),
+        i.text ? el("p", { class: "text", text: i.text }) : null,
+        knopf(i.knopf || TEXTE.eqLos, () => { stand.gestartet = true; merken(); stufeZeigen(); nachOben(); })
+      );
+    }
+
+    // 2. Eine Stufe: Emojis, bisherige Tipps, Antwortfeld
+    function stufeZeigen() {
+      const s = stufen[stand.stufe] || stufen[stufen.length - 1] || {};
+      const fruehereTipps = stufen.slice(0, stand.stufe).map((x) => x.tipp).filter(Boolean);
+      const feld = el("input", { type: "text", class: "eq-feld", placeholder: TEXTE.eqPlatzhalter,
+        autocomplete: "off", autocapitalize: "words", spellcheck: "false", enterkeyhint: "done" });
+      const meldung = el("p", { class: "eq-meldung", text: TEXTE.eqFalsch });
+      meldung.hidden = true;
+      const pruefen = el("button", { class: "btn weiter", type: "submit", text: TEXTE.eqPruefen });
+      const nicht = el("button", { class: "btn btn-leise weiter", type: "button", text: TEXTE.eqNichtDrauf });
+      const form = el("form", { class: "eq-form" }, feld, meldung, pruefen);
+      setze(
+        el("p", { class: "eq-frage", text: s.text || i.frage || "" }),
+        emojis(s),
+        fruehereTipps.length ? el("div", { class: "eq-tipps" }, ...fruehereTipps.map((t) => el("p", { text: t }))) : null,
+        s.tipp ? el("p", { class: "eq-tipp", text: s.tipp }) : null,
+        form,
+        el("div", { class: "spiel-unten" }, nicht)
+      );
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!feld.value.trim()) { feld.focus(); return; }
+        if (antwortPasst(feld.value, erlaubt)) { feld.blur(); geloest(); return; }
+        meldung.hidden = false;
+        form.classList.remove("eq-wackeln"); void form.offsetWidth; form.classList.add("eq-wackeln");
+        feld.select();
+      });
+      feld.addEventListener("input", () => { meldung.hidden = true; });
+      nicht.addEventListener("click", () => {
+        if (stand.stufe + 1 < stufen.length) { stand.stufe++; merken(); stufeZeigen(); }
+        else { stand.auswahl = true; merken(); auswahlZeigen(); }
+        nachOben();
+      });
+    }
+
+    // 3. Notfall: Auswahl
+    function auswahlZeigen() {
+      const s = stufen[stufen.length - 1] || {};
+      const meldung = el("p", { class: "eq-meldung", text: TEXTE.eqFalsch });
+      meldung.hidden = true;
+      const liste = el("div", { class: "eq-auswahl" });
+      (i.auswahl || []).forEach((a) => {
+        const k = el("button", { class: "btn btn-leise", type: "button", text: a });
+        k.addEventListener("click", () => {
+          if (antwortPasst(a, [i.loesung])) { geloest(); return; }
+          k.disabled = true;
+          k.classList.add("eq-weg");
+          meldung.hidden = false;
+        });
+        liste.append(k);
+      });
+      setze(
+        el("p", { class: "eq-frage", text: i.auswahlText || "" }),
+        emojis(s),
+        liste, meldung
+      );
+    }
+
+    // 4. Gelöst
+    function geloest() {
+      stand.geloest = true; merken();
+      const s = stufen[Math.min(stand.stufe, stufen.length - 1)] || {};
+      const schonGespielt = gespielt.has(tag);
+      setze(
+        emojis(s),
+        el("p", { class: "eq-loesung", text: i.loesung || "" }),
+        el("p", { class: "eq-richtig", text: i.richtigText || "" }),
+        schonGespielt
+          ? (hatStory() ? knopf(TEXTE.eqStoryNochmal, () => storyZeigen(i.story, () => {})) : null)
+          : knopf(TEXTE.weiter, () => (hatStory() ? storyZeigen(i.story, fertig) : fertig())),
+        schonGespielt && hatEndVideo(i) ? el("div", { class: "spiel-unten" }, videoNochmal("ende")) : null
+      );
+      if (!schonGespielt) herzRegen(box);
+    }
+
+    requestAnimationFrame(() => {
+      if (stand.geloest) geloest();
+      else if (stand.auswahl) auswahlZeigen();
+      else if (stand.gestartet) stufeZeigen();
+      else einleitung();
+    });
+    return box;
+  }
+
+  // Kleine lila Herzen, wenn sie's rausgefunden hat
+  function herzRegen(box) {
+    if (reduziert) return;
+    const r = el("div", { class: "eq-herzen", "aria-hidden": "true" });
+    for (let n = 0; n < 14; n++) {
+      const h = el("span", { text: "💜" });
+      h.style.left = `${5 + Math.random() * 90}%`;
+      h.style.animationDelay = `${Math.random() * 0.6}s`;
+      h.style.fontSize = `${16 + Math.random() * 14}px`;
+      r.append(h);
+    }
+    box.append(r);
+    setTimeout(() => r.remove(), 2600);
+  }
+
+  // ---------- Story (wie bei Insta: durchtippen) ----------
+  function storyZeigen(story, danach) {
+    const bilder = story.bilder || [];
+    const DAUER = (story.sekunden || 5) * 1000;
+    let n = 0, start = 0, vergangen = 0, pause = false, timer = null, aktiv = true;
+    const balken = bilder.map(() => el("span", { class: "st-balken" }, el("i")));
+    const medienBox = el("div", { class: "st-medium" });
+    const unterschrift = el("p", { class: "st-text" });
+    const zu = el("button", { class: "st-zu", type: "button", "aria-label": "Schließen", text: "✕" });
+    const links = el("div", { class: "st-tipp st-links" });
+    const rechts = el("div", { class: "st-tipp st-rechts" });
+    const s = el("div", { class: "story", role: "dialog", "aria-modal": "true" },
+      el("div", { class: "st-oben" }, el("div", { class: "st-balken-zeile" }, ...balken),
+        el("div", { class: "st-kopf" }, el("span", { class: "st-titel", text: story.titel || "" }), zu)),
+      medienBox, unterschrift, links, rechts);
+    document.body.append(s);
+    requestAnimationFrame(() => s.classList.add("da"));
+    let video = null;
+
+    function zeigen(k) {
+      n = k; vergangen = 0; start = performance.now();
+      balken.forEach((b, x) => { b.firstChild.style.width = x < n ? "100%" : "0%"; });
+      const eintrag = bilder[n];
+      const quelle = typeof eintrag === "string" ? eintrag : eintrag.bild;
+      const text = typeof eintrag === "string" ? "" : eintrag.text || "";
+      if (video) { video.pause(); video = null; }
+      let m;
+      if (/\.mp4$/i.test(quelle)) {
+        m = video = el("video", { src: quelle, playsinline: "", "webkit-playsinline": "", autoplay: "", muted: "" });
+        video.muted = true;
+        video.addEventListener("ended", weiter);
+      } else {
+        m = el("img", { src: quelle, alt: "" });
+        // Hochkant-Fotos füllen den ganzen Bildschirm, Querformat bleibt ganz sichtbar
+        const pruefen = () => m.classList.toggle("st-voll", m.naturalHeight > m.naturalWidth);
+        if (m.complete && m.naturalWidth) pruefen(); else m.addEventListener("load", pruefen, { once: true });
+      }
+      medienBox.style.setProperty("--hg", `url("${quelle}")`);
+      medienBox.classList.toggle("ist-video", !!video);
+      medienBox.replaceChildren(m);
+      unterschrift.textContent = text;
+      unterschrift.hidden = !text;
+      // nächstes Bild schon mal laden
+      const nx = bilder[n + 1];
+      if (nx) { const q = typeof nx === "string" ? nx : nx.bild; if (!/\.mp4$/i.test(q)) new Image().src = q; }
+    }
+    function weiter() { if (n + 1 < bilder.length) zeigen(n + 1); else beenden(); }
+    function zurueck() { zeigen(Math.max(0, n - 1)); }
+    function tick(t) {
+      if (!aktiv) return;
+      if (!pause) {
+        let anteil;
+        if (video && video.duration) anteil = video.currentTime / video.duration;
+        else if (!video) { anteil = (vergangen + t - start) / DAUER; }
+        if (anteil !== undefined) {
+          balken[n].firstChild.style.width = `${Math.min(1, anteil) * 100}%`;
+          if (!video && anteil >= 1) weiter();
+        }
+      }
+      timer = requestAnimationFrame(tick);
+    }
+    function beenden() {
+      if (!aktiv) return;
+      aktiv = false;
+      cancelAnimationFrame(timer);
+      if (video) video.pause();
+      s.classList.remove("da");
+      setTimeout(() => { s.remove(); danach(); }, reduziert ? 0 : 300);
+    }
+    // Gedrückt halten = Pause, kurz tippen = weiter/zurück
+    let druckZeit = 0;
+    const runter = (e) => {
+      druckZeit = performance.now();
+      pause = true; vergangen += performance.now() - start;
+      if (video) video.pause();
+      e.preventDefault();
+    };
+    const hoch = (richtung) => () => {
+      const kurz = performance.now() - druckZeit < 250;
+      pause = false; start = performance.now();
+      if (video) video.play().catch(() => {});
+      if (kurz) richtung > 0 ? weiter() : zurueck();
+    };
+    links.addEventListener("pointerdown", runter);
+    rechts.addEventListener("pointerdown", runter);
+    links.addEventListener("pointerup", hoch(-1));
+    rechts.addEventListener("pointerup", hoch(1));
+    [links, rechts].forEach((x) => x.addEventListener("contextmenu", (e) => e.preventDefault()));
+    zu.addEventListener("click", beenden);
+    zeigen(0);
+    timer = requestAnimationFrame(tick);
   }
 
   // 6. Nach dem Video: Video schrumpft in die Karte, darunter „Weiter“
