@@ -48,6 +48,10 @@ const TRESOR_TEXT = `Hier sammelst du deine Buchstaben. Mal schauen, für was di
 //  das Spiel, danach "videoEnde" (nennt den Buchstaben), dann der Buchstabe.
 //  "videobild" / "videobildEnde": Standbilder vor den Videos.
 //  Bild-Quiz: typ "bildquiz" mit "runden" (bild, ort [Breite, Länge], datum, text).
+//  Wordle: typ "wordle" mit "loesung" (beliebig lang). Versuche sind unbegrenzt,
+//  sichtbar sind "zeilen" (Standard 6), danach rutscht alles eins nach oben.
+//  Wörter, die nicht in worte.js stehen, werden abgelehnt.
+//  "extraWorte: [...]" lässt zusätzliche Wörter zu.
 //
 //  Tresor: "buchstabe: "A"" legt nach dem zweiten Video einen Buchstaben in den
 //  Tresor, "hinweis: `...`" einen Hinweis. Verpasste Tage kommen am
@@ -129,6 +133,18 @@ Bis gleich! Ich freu mich schon!`,
     videoEnde: "videos/tag3-ende.mp4",
     videobildEnde: "bilder/tag3-ende-video.jpg",
     buchstabe: "T",
+  },
+
+  4: {
+    typ: "wordle",
+    titel: "Wordle",
+    text: `Heute suchst du ein Wort mit 6 Buchstaben. Nach jedem Tipp verraten dir die Farben, wie nah du dran bist.`,
+    knopf: "Los geht's",
+    loesung: "APEROL",
+    // Wörter, die nicht in der Wortliste stehen, aber trotzdem zählen sollen
+    extraWorte: ["SPRITZ", "GELATO", "SALUTE", "CAMPARI", "PROSECCO"],
+    richtigText: "Jaaa, Aperol! 💜 Cheers!",
+    buchstabe: "E",
   },
 
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):

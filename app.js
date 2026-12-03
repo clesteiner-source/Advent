@@ -16,7 +16,7 @@
   const P = (typeof window.ADVENT_SPEICHER_PREFIX === "string" ? window.ADVENT_SPEICHER_PREFIX : "") + "advent-";
   const SPEICHER = {
     einstellungen: P + "einstellungen", offen: P + "offen", foto: P + "eigenes-foto",
-    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz",
+    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle",
   };
 
   // Kurze Texte der Oberfläche
@@ -53,6 +53,11 @@
     eqNichtDrauf: "Komm nicht drauf",
     eqFalsch: "Knapp daneben, probier's nochmal!",
     eqStoryNochmal: "Best-of nochmal ansehen",
+    // Wordle
+    wlZuKurz: (n) => `Das Wort hat ${n} Buchstaben.`,
+    wlVersuch: (n) => `Versuch ${n}`,
+    wlVerloren: "Knapp! Das Wort war:",
+    wlUnbekannt: "Kenn ich nicht 🤔",
   };
 
   // ---------- Speicher (sicher, falls localStorage blockiert ist) ----------
@@ -137,6 +142,7 @@
   // Vorschau im geöffneten Türchen:
   // 1. "vorschaubild" aus inhalte.js, 2. sonst das Bild, 3. sonst ein Standbild aus dem Video,
   // 4. sonst ein Symbol passend zum Typ
+  const SPIEL_TYPEN = ["bildquiz", "emojiquiz", "wordle"];
   const SYMBOLE = { emojiquiz: "❓", nachricht: "♥", gutschein: "🎟️", raetsel: "❓", video: "▶", foto: "♥" };
   // Gezeichnete Mini-Karte mit 💜-Pin als Vorschaubild für das Bild-Quiz
   const KARTEN_VORSCHAU = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240">
@@ -158,13 +164,25 @@
 <path d="M89 76 a5 5 0 0 1 6 -4" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/>
 </svg>`);
 
+  // Gezeichnetes Mini-Wordle (ohne Buchstaben, verrät nichts) als Vorschaubild
+  const WORDLE_VORSCHAU = "data:image/svg+xml;charset=utf-8," + encodeURIComponent((() => {
+    const f = { g: "#5a9e6f", l: "#c9b458", x: "#8d8792", l0: "#fbf8fc" };
+    const reihen = ["xlxxgx", "lxgxgx", "gggggg", "000000"];
+    let r = "";
+    reihen.forEach((z, y) => [...z].forEach((c, x) => {
+      const leer = c === "0";
+      r += `<rect x="${14 + x * 29.5}" y="${46 + y * 38}" width="25" height="32" rx="4" fill="${leer ? f.l0 : f[c]}" ${leer ? 'stroke="#d9d0e0" stroke-width="2"' : ""}/>`;
+    }));
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240"><rect width="200" height="240" fill="#f6f1f8"/>${r}</svg>`;
+  })());
+
   function innenFuellen(tuer, tag) {
     const i = TUERCHEN[tag];
     const innen = tuer.querySelector(".tuer-innen");
     if (!i || innen.dataset.gefuellt) return;
     innen.dataset.gefuellt = "1";
     const symbol = () => { innen.classList.remove("mit-bild"); innen.textContent = SYMBOLE[i.typ] || "♥"; };
-    const bild = i.vorschaubild || i.bild || (i.typ === "bildquiz" ? KARTEN_VORSCHAU : null);
+    const bild = i.vorschaubild || i.bild || (i.typ === "bildquiz" ? KARTEN_VORSCHAU : null) || (i.typ === "wordle" ? WORDLE_VORSCHAU : null);
     let medium;
     if (bild) {
       medium = el("img", { src: bild, alt: "", loading: "lazy", decoding: "async" });
@@ -177,7 +195,7 @@
     }
     medium.addEventListener("error", symbol);
     innen.replaceChildren(medium);
-    if (i.video && i.typ !== "bildquiz" && i.typ !== "emojiquiz") innen.append(el("span", { class: "play-zeichen", text: "▶" }));
+    if (i.video && !SPIEL_TYPEN.includes(i.typ)) innen.append(el("span", { class: "play-zeichen", text: "▶" }));
     innen.classList.add("mit-bild");
   }
 
@@ -587,7 +605,7 @@
     c.innerHTML = "";
     const teile = [el("p", { class: "tag-label", text: `${tag}. Dezember` })];
     const zuerst = hatEndVideo(i);
-    if (i.video && i.typ !== "bildquiz" && i.typ !== "emojiquiz") {
+    if (i.video && !SPIEL_TYPEN.includes(i.typ)) {
       const nochmal = el("button", { class: "btn btn-leise nochmal", type: "button", text: TEXTE.videoNochmal });
       nochmal.addEventListener("click", () => videoAbspielen(tag, i));
       teile.push(nochmal);
@@ -616,6 +634,8 @@
       teile.push(bildquizBauen(tag, i));
     } else if (i.typ === "emojiquiz") {
       teile.push(emojiquizBauen(tag, i));
+    } else if (i.typ === "wordle") {
+      teile.push(wordleBauen(tag, i));
     } else if (i.typ === "raetsel") {
       const geloest = zuerst && gespielt.has(tag);
       const loesung = el("p", { class: "loesung", text: i.loesung || "" });
@@ -995,6 +1015,250 @@
     return box;
   }
 
+  // ---------- Wordle (richtig = grün, falsche Stelle = gelb, nicht drin = grau) ----------
+  function wordleAuswerten(tipp, wort) {
+    const erg = Array(wort.length).fill("x");
+    const rest = {};
+    [...wort].forEach((b, n) => { if (tipp[n] === b) erg[n] = "g"; else rest[b] = (rest[b] || 0) + 1; });
+    [...tipp].forEach((b, n) => { if (erg[n] !== "g" && rest[b]) { erg[n] = "l"; rest[b]--; } });
+    return erg;
+  }
+
+  // Wortliste wird erst geladen, wenn ein Wordle geöffnet wird. Klappt das nicht, zählt jedes Wort.
+  let worteVersprechen = null;
+  function worteLaden() {
+    if (window.WORDLE_WORTE) return Promise.resolve(window.WORDLE_WORTE);
+    if (worteVersprechen) return worteVersprechen;
+    worteVersprechen = new Promise((ok) => {
+      const s = el("script", { src: "worte.js?v=1" });
+      s.onload = () => ok(window.WORDLE_WORTE || null);
+      s.onerror = () => { worteVersprechen = null; s.remove(); ok(null); };
+      document.head.append(s);
+    });
+    return worteVersprechen;
+  }
+
+  function wordleBauen(tag, i) {
+    const wort = String(i.loesung || "").toUpperCase().replace(/[^A-ZÄÖÜ]/g, "");
+    const L = wort.length;
+    const MAX = i.zeilen || 6;
+    // Bekannte Wörter: Wortliste + Extra-Wörter aus inhalte.js + die Lösung
+    const extra = new Set([wort, ...(i.extraWorte || []).map((w) => normal(w).toUpperCase())]);
+    let bekannt = null;
+    worteLaden().then((liste) => { if (liste && liste[L]) bekannt = new Set(liste[L].split(" ")); });
+    const istBekannt = (w) => !bekannt || extra.has(w) || bekannt.has(w); // so viele Zeilen sind sichtbar, Versuche sind unbegrenzt
+    const box = el("div", { class: "eq wl" });
+    const setze = (...k) => box.replaceChildren(...k.filter(Boolean));
+    const schluessel = `${SPEICHER.wordle}-${tag}-${wort}`;
+    const stand = Object.assign({ gestartet: false, tipps: [], fertig: false }, lies(schluessel, {}));
+    const merken = () => schreib(schluessel, stand);
+    const nachOben = () => { const k = $("#tuerchen-overlay .karte"); if (k) k.scrollTop = 0; };
+    const knopf = (text, aktion, leise) => {
+      const k = el("button", { class: leise ? "btn btn-leise weiter" : "btn weiter", type: "button", text });
+      k.addEventListener("click", aktion);
+      return el("div", { class: "spiel-unten" }, k);
+    };
+    const videoNochmal = (phase) => {
+      const k = el("button", { class: "btn btn-leise nochmal", type: "button", text: TEXTE.videoNochmal });
+      k.addEventListener("click", () => videoAbspielen(tag, i, phase));
+      return k;
+    };
+    const fertig = () => { if (!gespielt.has(tag)) spielEnde(tag, i); };
+    const geloest = () => stand.tipps.includes(wort);
+    let tasteWeg = null;
+    const aufraeumen = () => { if (tasteWeg) { document.removeEventListener("keydown", tasteWeg); tasteWeg = null; } };
+
+    // 1. Einleitung
+    function einleitung() {
+      setze(
+        i.video ? videoNochmal("start") : null,
+        el("h2", { text: i.titel || "" }),
+        i.text ? el("p", { class: "text", text: i.text }) : null,
+        el("div", { class: "wl-legende" },
+          el("span", {}, el("i", { class: "wl-g" }), " richtig"),
+          el("span", {}, el("i", { class: "wl-l" }), " andere Stelle"),
+          el("span", {}, el("i", { class: "wl-x" }), " nicht drin")),
+        knopf(i.knopf || TEXTE.eqLos, () => { stand.gestartet = true; merken(); spielen(); nachOben(); })
+      );
+    }
+
+    // Raster bauen: immer MAX Zeilen. Sind alle voll, rutscht alles eins nach oben.
+    // spielend = true: die letzte sichtbare Zeile ist die Eingabezeile
+    function rasterBauen(aktuell, spielend) {
+      const raster = el("div", { class: "wl-raster", style: `--spalten:${L}` });
+      const platz = spielend ? MAX - 1 : MAX;
+      const sichtbar = stand.tipps.slice(-platz);
+      const zeilen = [];
+      for (let z = 0; z < MAX; z++) {
+        const zeile = el("div", { class: "wl-zeile" });
+        const tipp = sichtbar[z];
+        const erg = tipp ? wordleAuswerten(tipp, wort) : null;
+        for (let n = 0; n < L; n++) {
+          const b = tipp ? tipp[n] : (spielend && z === sichtbar.length ? aktuell[n] || "" : "");
+          zeile.append(el("span", { class: "wl-kachel" + (erg ? " wl-" + erg[n] + " wl-fix" : b ? " wl-voll" : ""), text: b }));
+        }
+        zeilen.push(zeile);
+        raster.append(zeile);
+      }
+      return { raster, zeilen, aktiv: sichtbar.length };
+    }
+
+    // Tastenfarben aus allen bisherigen Tipps
+    function tastenFarben() {
+      const farbe = {};
+      const rang = { g: 3, l: 2, x: 1 };
+      stand.tipps.forEach((t) => wordleAuswerten(t, wort).forEach((e, n) => {
+        if (!farbe[t[n]] || rang[e] > rang[farbe[t[n]]]) farbe[t[n]] = e;
+      }));
+      return farbe;
+    }
+
+    // 2. Spielen
+    function spielen() {
+      let aktuell = "";
+      let sperre = false;
+      const meldung = el("p", { class: "eq-meldung wl-meldung" });
+      const zaehler = el("p", { class: "wl-zaehler" });
+      let { raster, zeilen, aktiv } = rasterBauen(aktuell, true);
+      const tastatur = el("div", { class: "wl-tastatur" });
+      const tasten = {};
+      const zaehlerSetzen = () => { zaehler.textContent = TEXTE.wlVersuch(stand.tipps.length + 1); };
+      zaehlerSetzen();
+
+      const reihen = ["QWERTZUIOP", "ASDFGHJKL", "+YXCVBNM-"];
+      reihen.forEach((r) => {
+        const zeile = el("div", { class: "wl-tasten-zeile" });
+        [...r].forEach((c) => {
+          const spezial = c === "+" || c === "-";
+          const t = el("button", { type: "button", class: "wl-taste" + (spezial ? " wl-breit" : ""),
+            text: c === "+" ? "OK" : c === "-" ? "⌫" : c, "aria-label": c === "+" ? "Prüfen" : c === "-" ? "Löschen" : c });
+          t.addEventListener("click", () => druck(c === "+" ? "ENTER" : c === "-" ? "BACK" : c));
+          if (!spezial) tasten[c] = t;
+          zeile.append(t);
+        });
+        tastatur.append(zeile);
+      });
+      const tastenMalen = () => {
+        const f = tastenFarben();
+        Object.entries(tasten).forEach(([b, t]) => { t.className = "wl-taste" + (f[b] ? " wl-" + f[b] : ""); });
+      };
+      tastenMalen();
+
+      const zeileMalen = () => {
+        const z = zeilen[aktiv];
+        if (!z) return;
+        [...z.children].forEach((k, n) => {
+          const b = aktuell[n] || "";
+          if (k.textContent !== b && b) { k.classList.remove("wl-pop"); void k.offsetWidth; k.classList.add("wl-pop"); }
+          k.textContent = b;
+          k.classList.toggle("wl-voll", !!b);
+        });
+      };
+      const wackeln = (text) => {
+        meldung.replaceChildren(text); meldung.hidden = false;
+        const z = zeilen[aktiv];
+        if (z) { z.classList.remove("eq-wackeln"); void z.offsetWidth; z.classList.add("eq-wackeln"); }
+      };
+
+      // Alle Zeilen voll: oberste Zeile verschwindet, alles rutscht eins nach oben
+      function rutschen() {
+        sperre = true;
+        const hoehe = zeilen[1].offsetTop - zeilen[0].offsetTop;
+        const neu = rasterBauen("", true);
+        if (reduziert || !hoehe) { raster.replaceWith(neu.raster); ({ raster, zeilen, aktiv } = neu); sperre = false; return; }
+        zeilen[0].classList.add("wl-weg");
+        setTimeout(() => {
+          raster.replaceWith(neu.raster);
+          ({ raster, zeilen, aktiv } = neu);
+          raster.style.transform = `translateY(${hoehe}px)`;
+          zeilen[MAX - 1].style.opacity = "0";
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            raster.classList.add("wl-hoch");
+            raster.style.transform = "";
+            zeilen[MAX - 1].style.opacity = "";
+            setTimeout(() => { raster.classList.remove("wl-hoch"); sperre = false; }, 320);
+          }));
+        }, 220);
+      }
+
+      function druck(c) {
+        if (sperre || stand.fertig) return;
+        meldung.hidden = true;
+        if (c === "BACK") { aktuell = aktuell.slice(0, -1); zeileMalen(); return; }
+        if (c === "ENTER") {
+          if (aktuell.length < L) { wackeln(TEXTE.wlZuKurz(L)); return; }
+          if (!istBekannt(aktuell)) { wackeln(TEXTE.wlUnbekannt); return; }
+          abschicken();
+          return;
+        }
+        if (aktuell.length < L && /^[A-Z]$/.test(c)) { aktuell += c; zeileMalen(); }
+      }
+
+      function abschicken() {
+        const z = zeilen[aktiv];
+        const erg = wordleAuswerten(aktuell, wort);
+        stand.tipps.push(aktuell);
+        const richtig = aktuell === wort;
+        if (richtig) stand.fertig = true;
+        merken();
+        aktuell = "";
+        sperre = true;
+        // Kacheln nacheinander umdrehen
+        const schritt = reduziert ? 0 : 260;
+        [...z.children].forEach((k, n) => {
+          setTimeout(() => { k.classList.add("wl-dreh"); setTimeout(() => { k.classList.add("wl-" + erg[n], "wl-fix"); }, reduziert ? 0 : 180); }, n * schritt);
+        });
+        setTimeout(() => {
+          sperre = false;
+          tastenMalen(); zaehlerSetzen();
+          if (stand.fertig) { aufraeumen(); setTimeout(ende, 350); return; }
+          if (stand.tipps.length >= MAX) rutschen(); else aktiv++;
+        }, L * schritt + (reduziert ? 0 : 400));
+      }
+
+      aufraeumen();
+      tasteWeg = (e) => {
+        if (!box.isConnected) { aufraeumen(); return; }
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === "Enter") { e.preventDefault(); druck("ENTER"); }
+        else if (e.key === "Backspace") { e.preventDefault(); druck("BACK"); }
+        else if (/^[a-zA-Z]$/.test(e.key)) druck(e.key.toUpperCase());
+      };
+      document.addEventListener("keydown", tasteWeg);
+
+      setze(
+        i.frage ? el("p", { class: "eq-frage", text: i.frage }) : null,
+        zaehler, raster, meldung, tastatur
+      );
+      meldung.hidden = true;
+    }
+
+    // 3. Ende (gelöst oder alle Versuche weg)
+    function ende() {
+      const gewonnen = geloest();
+      const schonGespielt = gespielt.has(tag);
+      const { raster } = rasterBauen("", false);
+      raster.classList.add("wl-klein");
+      setze(
+        raster,
+        gewonnen ? null : el("p", { class: "eq-richtig", text: TEXTE.wlVerloren }),
+        el("p", { class: "eq-loesung", text: i.loesungAnzeige || wort }),
+        el("p", { class: "eq-richtig", text: (gewonnen ? i.richtigText : i.verlorenText) || "" }),
+        schonGespielt ? null : knopf(TEXTE.weiter, fertig),
+        schonGespielt && hatEndVideo(i) ? el("div", { class: "spiel-unten" }, videoNochmal("ende")) : null
+      );
+      if (gewonnen && !schonGespielt) herzRegen(box);
+      nachOben();
+    }
+
+    requestAnimationFrame(() => {
+      if (stand.fertig) ende();
+      else if (stand.gestartet) spielen();
+      else einleitung();
+    });
+    return box;
+  }
+
   // Kleine lila Herzen, wenn sie's rausgefunden hat
   function herzRegen(box) {
     if (reduziert) return;
@@ -1174,7 +1438,7 @@
       });
       knoepfe.append(zt);
     }
-    if (!hatEndVideo(i)) {
+    if (!hatEndVideo(i) && i.video) {
       const nochmal = el("button", { class: "btn btn-leise", type: "button", text: TEXTE.videoNochmal });
       nochmal.addEventListener("click", () => videoAbspielen(tag, i, hatEndVideo(i) ? "ende" : "start"));
       knoepfe.append(nochmal);

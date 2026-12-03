@@ -496,6 +496,41 @@ body[data-theme="foto"] .start {
 .eq-herzen span { position: absolute; bottom: -30px; animation: eqHerz 2s ease-out forwards; opacity: 0; }
 @keyframes eqHerz { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-340px) scale(1.1); opacity: 0; } }
 
+/* ---------- Wordle ---------- */
+.wl { --wl-g: #4f9a68; --wl-l: #c9b458; --wl-x: #8a8490; }
+.wl-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font-size: 14px; margin: 10px 0 4px; }
+.wl-legende span { display: inline-flex; align-items: center; gap: 6px; }
+.wl-legende i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; }
+.wl-legende .wl-g { background: var(--wl-g); } .wl-legende .wl-l { background: var(--wl-l); } .wl-legende .wl-x { background: var(--wl-x); }
+.wl-zaehler { text-align: center; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--karte-akzent); margin: 0 0 8px; }
+.wl-raster { display: grid; gap: 6px; width: min(100%, calc(var(--spalten) * 52px)); margin: 0 auto; }
+.wl-zeile { display: grid; grid-template-columns: repeat(var(--spalten), minmax(0, 1fr)); gap: 6px; }
+.wl-kachel { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; font-weight: 800; font-size: clamp(20px, 6vw, 26px);
+  border: 2px solid color-mix(in srgb, var(--karte-text, #333) 18%, transparent); background: #fff; color: var(--karte-text, #222); text-transform: uppercase; }
+.wl-kachel.wl-voll { border-color: color-mix(in srgb, var(--karte-text, #333) 55%, transparent); }
+.wl-kachel.wl-fix { color: #fff; border-color: transparent; }
+.wl-kachel.wl-fix.wl-g { background: var(--wl-g); } .wl-kachel.wl-fix.wl-l { background: var(--wl-l); } .wl-kachel.wl-fix.wl-x { background: var(--wl-x); }
+.wl-pop { animation: wlPop .12s ease; }
+@keyframes wlPop { 50% { transform: scale(1.1); } }
+.wl-dreh { animation: wlDreh .36s ease; }
+@keyframes wlDreh { 50% { transform: rotateX(90deg); } }
+.wl-zeile { transition: opacity .2s ease; }
+.wl-zeile.wl-weg { opacity: 0; }
+.wl-raster.wl-hoch { transition: transform .3s cubic-bezier(.4, 0, .2, 1); }
+.wl-raster.wl-hoch .wl-zeile { transition: opacity .3s ease; }
+.wl-raster.wl-klein { width: min(70%, calc(var(--spalten) * 36px)); gap: 4px; margin-bottom: 10px; }
+.wl-raster.wl-klein .wl-zeile { gap: 4px; }
+.wl-raster.wl-klein .wl-kachel { font-size: 15px; border-radius: 5px; }
+.wl-meldung { margin: 10px 0 0; min-height: 0; }
+.wl .eq-tipp { margin-top: 10px; }
+.wl-tastatur { margin-top: 14px; display: grid; gap: 7px; user-select: none; -webkit-user-select: none; }
+.wl-tasten-zeile { display: flex; justify-content: center; gap: 5px; }
+.wl-taste { flex: 1 1 0; max-width: 40px; min-width: 0; height: 50px; padding: 0; border: 0; border-radius: 7px; font-weight: 800; font-size: 16px;
+  background: color-mix(in srgb, var(--karte-text, #333) 12%, #fff); color: var(--karte-text, #222); touch-action: manipulation; }
+.wl-taste.wl-breit { flex: 1.6 1 0; max-width: 62px; font-size: 14px; background: var(--karte-akzent); color: #fff; }
+.wl-taste.wl-g { background: var(--wl-g); color: #fff; } .wl-taste.wl-l { background: var(--wl-l); color: #fff; } .wl-taste.wl-x { background: var(--wl-x); color: #fff; opacity: .55; }
+.wl-taste:active { transform: scale(.94); }
+
 /* ---------- Story (wie Insta) ---------- */
 .story { position: fixed; inset: 0; z-index: 200; background: #000; color: #fff; opacity: 0; transform: scale(.96);
   transition: opacity .3s ease, transform .3s ease; user-select: none; -webkit-user-select: none; touch-action: none; }
