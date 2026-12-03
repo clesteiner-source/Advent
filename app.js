@@ -58,6 +58,9 @@
     wlVersuch: (n) => `Versuch ${n}`,
     wlVerloren: "Knapp! Das Wort war:",
     wlUnbekannt: "Kenn ich nicht 🤔",
+    wlTippHolen: "Tipp holen",
+    wlNochEinTipp: "Noch einen Tipp",
+    wlTipp: (n) => `Tipp ${n}:`,
   };
 
   // ---------- Speicher (sicher, falls localStorage blockiert ist) ----------
@@ -1050,7 +1053,8 @@
     const box = el("div", { class: "eq wl" });
     const setze = (...k) => box.replaceChildren(...k.filter(Boolean));
     const schluessel = `${SPEICHER.wordle}-${tag}-${wort}`;
-    const stand = Object.assign({ gestartet: false, tipps: [], fertig: false }, lies(schluessel, {}));
+    const stand = Object.assign({ gestartet: false, tipps: [], fertig: false, hilfen: 0 }, lies(schluessel, {}));
+    const hilfen = i.tipps || [];
     const merken = () => schreib(schluessel, stand);
     const nachOben = () => { const k = $("#tuerchen-overlay .karte"); if (k) k.scrollTop = 0; };
     const knopf = (text, aktion, leise) => {
@@ -1226,9 +1230,22 @@
       };
       document.addEventListener("keydown", tasteWeg);
 
+      // Tipps auf Wunsch, einer nach dem anderen
+      const hilfeBox = el("div", { class: "wl-hilfen" });
+      const hilfeKnopf = el("button", { type: "button", class: "btn btn-leise wl-hilfe-knopf" });
+      const hilfenMalen = () => {
+        hilfeBox.replaceChildren(...hilfen.slice(0, stand.hilfen).map((t, n) =>
+          el("p", { class: "eq-tipp" }, el("b", { text: TEXTE.wlTipp(n + 1) + " " }), t)));
+        hilfeKnopf.textContent = stand.hilfen ? TEXTE.wlNochEinTipp : TEXTE.wlTippHolen;
+        hilfeKnopf.hidden = stand.hilfen >= hilfen.length;
+      };
+      hilfeKnopf.addEventListener("click", () => { stand.hilfen++; merken(); hilfenMalen(); });
+      hilfenMalen();
+
       setze(
         i.frage ? el("p", { class: "eq-frage", text: i.frage }) : null,
-        zaehler, raster, meldung, tastatur
+        zaehler, raster, meldung, hilfeBox, tastatur,
+        hilfen.length ? el("div", { class: "spiel-unten" }, hilfeKnopf) : null
       );
       meldung.hidden = true;
     }

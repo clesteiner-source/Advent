@@ -52,6 +52,7 @@ const TRESOR_TEXT = `Hier sammelst du deine Buchstaben. Mal schauen, für was di
 //  sichtbar sind "zeilen" (Standard 6), danach rutscht alles eins nach oben.
 //  Wörter, die nicht in worte.js stehen, werden abgelehnt.
 //  "extraWorte: [...]" lässt zusätzliche Wörter zu.
+//  "tipps: [...]" kann sie sich per Knopf einzeln holen.
 //
 //  Tresor: "buchstabe: "A"" legt nach dem zweiten Video einen Buchstaben in den
 //  Tresor, "hinweis: `...`" einen Hinweis. Verpasste Tage kommen am
@@ -141,6 +142,12 @@ Bis gleich! Ich freu mich schon!`,
     text: `Heute suchst du ein Wort mit 6 Buchstaben. Nach jedem Tipp verraten dir die Farben, wie nah du dran bist.`,
     knopf: "Los geht's",
     loesung: "APEROL",
+    // Tipps, die sie sich auf Wunsch einzeln holen kann
+    tipps: [
+      "Ist oft in deiner Hand.",
+      "Es ist orange.",
+      "🎶 Ich trink heute, das ist kein Witz … 🎶",
+    ],
     // Wörter, die nicht in der Wortliste stehen, aber trotzdem zählen sollen
     extraWorte: ["SPRITZ", "GELATO", "SALUTE", "CAMPARI", "PROSECCO"],
     richtigText: "Jaaa, Aperol! 💜 Cheers!",

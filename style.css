@@ -522,7 +522,8 @@ body[data-theme="foto"] .start {
 .wl-raster.wl-klein .wl-zeile { gap: 4px; }
 .wl-raster.wl-klein .wl-kachel { font-size: 15px; border-radius: 5px; }
 .wl-meldung { margin: 10px 0 0; min-height: 0; }
-.wl .eq-tipp { margin-top: 10px; }
+.wl-hilfen .eq-tipp { margin-top: 6px; font-size: 15px; padding: 7px 12px; }
+.wl-hilfe-knopf { width: 100%; min-height: 46px; margin-top: 4px; }
 .wl-tastatur { margin-top: 14px; display: grid; gap: 7px; user-select: none; -webkit-user-select: none; }
 .wl-tasten-zeile { display: flex; justify-content: center; gap: 5px; }
 .wl-taste { flex: 1 1 0; max-width: 40px; min-width: 0; height: 50px; padding: 0; border: 0; border-radius: 7px; font-weight: 800; font-size: 16px;
