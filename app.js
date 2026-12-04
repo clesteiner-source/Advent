@@ -24,7 +24,7 @@
     weiterZumVideo: "▶ Weiter zum Video",
     videoNochmal: "▶ Video nochmal ansehen",
     aufloesung: "Auflösung zeigen",
-    buchstabeTitel: "Ein Buchstabe für deinen Tresor",
+    buchstabeTitel: (tag) => `Außerdem im ${tag}. Türchen:`,
     buchstabeText: (b) => `Das ${b} liegt jetzt in deinem Tresor. Den findest du ganz unten auf der Startseite: einfach runterscrollen. 💜`,
     weiter: "Weiter",
     nochmalSpielen: "Nochmal spielen",
@@ -1327,9 +1327,7 @@
         video.addEventListener("ended", weiter);
       } else {
         m = el("img", { src: quelle, alt: "" });
-        // Hochkant-Fotos füllen den ganzen Bildschirm, Querformat bleibt ganz sichtbar
-        const pruefen = () => m.classList.toggle("st-voll", m.naturalHeight > m.naturalWidth);
-        if (m.complete && m.naturalWidth) pruefen(); else m.addEventListener("load", pruefen, { once: true });
+        // Fotos immer ganz zeigen (nicht reinzoomen), Rand mit unscharfem Hintergrund
       }
       medienBox.style.setProperty("--hg", `url("${quelle}")`);
       medienBox.classList.toggle("ist-video", !!video);
@@ -1439,7 +1437,7 @@
     }
     if (i.buchstabe) {
       teile.push(
-        el("h2", { text: TEXTE.buchstabeTitel }),
+        el("h2", { text: TEXTE.buchstabeTitel(tag) }),
         el("div", { class: "abschluss-buchstabe" }, el("span", { class: "kachel gross", text: i.buchstabe })),
         el("p", { class: "text abschluss-text", text: TEXTE.buchstabeText(i.buchstabe) })
       );
