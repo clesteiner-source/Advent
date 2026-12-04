@@ -151,6 +151,16 @@ Bis gleich! Ich freu mich schon!`,
     // Wörter, die nicht in der Wortliste stehen, aber trotzdem zählen sollen
     extraWorte: ["SPRITZ", "GELATO", "SALUTE", "CAMPARI", "PROSECCO"],
     richtigText: "Jaaa, Aperol! 💜 Cheers!",
+    // Best-of wie eine Insta-Story
+    story: {
+      titel: "Hier ein kleines Best-of:",
+      sekunden: 5,
+      bilder: ["bilder/tag4-1.jpg", "bilder/tag4-2.jpg", "bilder/tag4-3.jpg", "bilder/tag4-4.jpg", "bilder/tag4-5.jpg", "bilder/tag4-6.jpg", "bilder/tag4-7.jpg", "bilder/tag4-8.jpg", "bilder/tag4-9.jpg", "bilder/tag4-10.jpg", "bilder/tag4-11.jpg"],
+    },
+    video: "videos/tag4.mp4",
+    videobild: "bilder/tag4-video.jpg",
+    videoEnde: "videos/tag4-ende.mp4",
+    videobildEnde: "bilder/tag4-ende-video.jpg",
     buchstabe: "E",
   },
 

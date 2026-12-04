@@ -1069,6 +1069,7 @@
     };
     const fertig = () => { if (!gespielt.has(tag)) spielEnde(tag, i); };
     const geloest = () => stand.tipps.includes(wort);
+    const hatStory = !!(i.story && (i.story.bilder || []).length);
     let tasteWeg = null;
     const aufraeumen = () => { if (tasteWeg) { document.removeEventListener("keydown", tasteWeg); tasteWeg = null; } };
 
@@ -1261,7 +1262,9 @@
         gewonnen ? null : el("p", { class: "eq-richtig", text: TEXTE.wlVerloren }),
         el("p", { class: "eq-loesung", text: i.loesungAnzeige || wort }),
         el("p", { class: "eq-richtig", text: (gewonnen ? i.richtigText : i.verlorenText) || "" }),
-        schonGespielt ? null : knopf(TEXTE.weiter, fertig),
+        schonGespielt
+          ? (hatStory ? knopf(TEXTE.eqStoryNochmal, () => storyZeigen(i.story, () => {})) : null)
+          : knopf(TEXTE.weiter, () => (hatStory ? storyZeigen(i.story, fertig) : fertig())),
         schonGespielt && hatEndVideo(i) ? el("div", { class: "spiel-unten" }, videoNochmal("ende")) : null
       );
       if (gewonnen && !schonGespielt) herzRegen(box);
