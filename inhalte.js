@@ -164,6 +164,21 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "E",
   },
 
+  5: {
+    typ: "gutschein",
+    // Langes Video läuft beim Öffnen, danach kommt die Gutschein-Karte (landet auch in der Wallet)
+    video: "videos/tag5.mp4",
+    videobild: "bilder/tag5-video.jpg",
+    vorschaubild: "bilder/tag5-video.jpg",
+    // Zweites Video nach „Weiter“, danach der Hinweis
+    videoEnde: "videos/tag5-ende.mp4",
+    videobildEnde: "bilder/tag5-ende-video.jpg",
+    titel: "Ein Aperol mit mir",
+    text: `Gilt für einen Aperol zusammen, wann und wo du willst. Cheers! 💜`,
+    // Nach „Weiter“ kommt der erste Hinweis in den Tresor
+    hinweis: `Es sind 3 bis 4 Teile.`,
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {

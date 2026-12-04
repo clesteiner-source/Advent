@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261204-1305">
+  <link rel="stylesheet" href="style.css?v=20261204-2130">
 </head>
 <body data-theme="foto">
   <div class="hintergrund" id="hintergrund" aria-hidden="true"></div>
@@ -60,6 +60,14 @@
       </span>
       <span class="tresor-pfeil" aria-hidden="true">›</span>
     </button>
+      <button class="tresor-leiste wallet-leiste" id="wallet-leiste" type="button" hidden>
+      <span class="tresor-symbol" aria-hidden="true"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13l18-7 3 7"/><rect x="4" y="13" width="32" height="22" rx="4"/><path d="M36 20h-8a4 4 0 0 0 0 8h8"/><circle cx="28" cy="24" r="1.2" fill="currentColor"/></svg></span>
+      <span class="tresor-info">
+        <span class="tresor-name">Deine Wallet</span>
+        <span class="tresor-mini wallet-mini" id="wallet-mini"></span>
+      </span>
+      <span class="tresor-pfeil" aria-hidden="true">›</span>
+    </button>
     </section>
   </main>
 
@@ -91,6 +99,15 @@
       <p class="text tresor-intro" id="tresor-intro"></p>
       <div class="tresor-buchstaben" id="tresor-buchstaben"></div>
       <div class="tresor-hinweise" id="tresor-hinweise"></div>
+    </section>
+  </div>
+
+  <div class="overlay" id="wallet-overlay" hidden>
+    <section class="karte tresor-karte wallet-karte" role="dialog" aria-modal="true" aria-labelledby="wallet-titel">
+      <button class="schliessen" data-schliessen aria-label="Schließen">×</button>
+      <div class="tresor-gross" aria-hidden="true"><svg viewBox="0 0 120 100" width="120" height="100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 32l54-22 9 22"/><rect x="10" y="32" width="100" height="62" rx="10"/><path d="M110 50H86a12 12 0 0 0 0 24h24"/><circle cx="86" cy="62" r="3" fill="currentColor"/></svg></div>
+      <h2 id="wallet-titel">Deine Wallet</h2>
+      <div class="wallet-liste" id="wallet-liste"></div>
     </section>
   </div>
 
@@ -136,7 +153,7 @@
     </section>
   </div>
 
-  <script src="inhalte.js?v=20261204-1305"></script>
-  <script src="app.js?v=20261204-1305"></script>
+  <script src="inhalte.js?v=20261204-2130"></script>
+  <script src="app.js?v=20261204-2130"></script>
 </body>
 </html>

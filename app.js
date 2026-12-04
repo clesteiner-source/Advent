@@ -16,7 +16,7 @@
   const P = (typeof window.ADVENT_SPEICHER_PREFIX === "string" ? window.ADVENT_SPEICHER_PREFIX : "") + "advent-";
   const SPEICHER = {
     einstellungen: P + "einstellungen", offen: P + "offen", foto: P + "eigenes-foto",
-    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle",
+    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle", wallet: P + "wallet",
   };
 
   // Kurze Texte der Oberfläche
@@ -30,6 +30,11 @@
     nochmalSpielen: "Nochmal spielen",
     hinweisTitel: "Ein Hinweis für deinen Tresor",
     zumTresor: "Zum Tresor",
+    zumTresorUndWallet: "Zum Tresor und zur Wallet",
+    // Wallet (Gutscheine)
+    zurWallet: "Zur Wallet",
+    gutscheinInWallet: "Den Gutschein findest du jetzt auch in deiner Wallet, gleich beim Tresor.",
+    walletAnzahl: (n) => `${n} ${n === 1 ? "Gutschein" : "Gutscheine"}`,
     hinweis: "Hinweis",
     // Bild-Quiz mit Karte
     bqRunde: (n, von) => `Runde ${n} von ${von}`,
@@ -78,6 +83,7 @@
   const gespielt = new Set(lies(SPEICHER.gespielt, []));
   const gesammelt = new Set(lies(SPEICHER.tresor, []));
   const neuImTresor = new Set(lies(SPEICHER.tresorNeu, []));
+  const walletGesehen = new Set(lies(SPEICHER.wallet, []));
   // Der Tresor erscheint erst, nachdem sie die Erklärung beim ersten Buchstaben gesehen hat
   let tresorInfoGesehen = lies(SPEICHER.tresorInfo, false) === true;
   // Türchen mit Spiel: Begrüßungsvideo (video) → Spiel → zweites Video (videoEnde) → Buchstabe
@@ -225,6 +231,7 @@
       offen.add(tag);
       schreib(SPEICHER.offen, [...offen]);
       untertitelSetzen();
+      walletBauen();
     }
     // Begrüßungsvideo läuft bei jedem Öffnen
     const istVideo = !!inhalt.video;
@@ -564,6 +571,8 @@
       karteZeigen(vbTag, vbInhalt);
       return;
     }
+    // Gutschein: erst die Gutschein-Karte, Buchstabe/Hinweis danach über „Weiter“
+    if (vbInhalt.typ === "gutschein") { karteZeigen(vbTag, vbInhalt); return; }
     const neu = tresorSammeln(vbTag);
     if ((vbInhalt.buchstabe || vbInhalt.hinweis) && neu) abschlussZeigen(vbTag, vbInhalt);
     else if (vbInhalt.titel || vbInhalt.text) karteZeigen(vbTag, vbInhalt);
@@ -615,8 +624,8 @@
     } else if (i.bild) {
       teile.push(el("img", { src: i.bild, alt: i.titel || "", loading: "lazy" }));
     }
-    // Ohne Video kommt der Buchstabe gleich beim Öffnen in den Tresor
-    if (!i.video) tresorSammeln(tag);
+    // Ohne Video kommt der Buchstabe gleich beim Öffnen in den Tresor (beim Gutschein erst nach „Weiter“)
+    if (!i.video && i.typ !== "gutschein") tresorSammeln(tag);
 
     // Knopf unter dem Spiel: beim ersten Mal weiter, danach das zweite Video nochmal ansehen
     const videoKnopf = () => {
@@ -633,6 +642,17 @@
         el("h2", { text: i.titel || "" }),
         i.text ? el("p", { class: "text", text: i.text }) : null
       ));
+      teile.push(el("p", { class: "text gutschein-hinweis", text: TEXTE.gutscheinInWallet }));
+      const knoepfe = el("div", { class: "zeile abschluss-knoepfe" });
+      // Liegt noch ein Buchstabe/Hinweis bereit, geht's mit „Weiter“ dorthin
+      if (hatTresorInhalt(tag) && !gesammelt.has(tag)) {
+        const w = el("button", { class: "btn", type: "button", text: TEXTE.weiter });
+        // Mit zweitem Video: erst das Video, danach der Hinweis
+        w.addEventListener("click", () => { if (hatEndVideo(i)) spielEnde(tag, i); else { tresorSammeln(tag); abschlussZeigen(tag, i); } });
+        knoepfe.append(w);
+      }
+      if (knoepfe.childElementCount) teile.push(knoepfe);
+      walletBauen();
     } else if (i.typ === "bildquiz") {
       teile.push(bildquizBauen(tag, i));
     } else if (i.typ === "emojiquiz") {
@@ -1450,13 +1470,10 @@
     const knoepfe = el("div", { class: "zeile abschluss-knoepfe" });
     if (i.buchstabe || i.hinweis) {
       const zt = el("button", { class: "btn", type: "button", text: TEXTE.zumTresor });
-      zt.addEventListener("click", () => {
-        overlaysSchliessen();
-        setTimeout(() => $("#unten").scrollIntoView({ behavior: reduziert ? "auto" : "smooth", block: "start" }), 450);
-      });
+      zt.addEventListener("click", () => zuUnten("#tresor-leiste"));
       knoepfe.append(zt);
     }
-    if (!hatEndVideo(i) && i.video) {
+    if (!hatEndVideo(i) && i.video && i.typ !== "gutschein") {
       const nochmal = el("button", { class: "btn btn-leise", type: "button", text: TEXTE.videoNochmal });
       nochmal.addEventListener("click", () => videoAbspielen(tag, i, hatEndVideo(i) ? "ende" : "start"));
       knoepfe.append(nochmal);
@@ -1486,17 +1503,17 @@
       .filter((t) => hatTresorInhalt(t) && freigeschaltet(t) && (TESTMODUS || gesammelt.has(t) || vorbei(t)));
   }
 
-  // Immer gleich durcheinander: neue Buchstaben landen irgendwo dazwischen
-  const mischWert = (t) => ((t * 2654435761) >>> 0) % 9973;
+  // Immer gleich durcheinander: neue Buchstaben landen irgendwo dazwischen.
+  // Feste Plätze pro Tag, so gewählt, dass an keinem Tag Teile der Lösung am Stück stehen.
+  const MISCH_PLATZ = { 2: 86, 3: 55, 4: 5, 6: 69, 7: 41, 8: 69.5, 9: 31, 10: 14, 11: 70, 12: 18, 13: 15, 14: 62, 16: 57, 17: 85, 18: 21, 19: 63, 21: 82, 22: 53, 23: 22 };
+  const mischWert = (t) => (t in MISCH_PLATZ ? MISCH_PLATZ[t] : ((t * 37) % 97));
 
   function tresorLeisteBauen() {
     const tage = tresorInhalt();
     const leiste = $("#tresor-leiste");
-    leiste.hidden = tage.length === 0 || !tresorInfoGesehen;
-    // Unterer Bereich und „Zum Tresor“ nur zeigen, wenn dort schon etwas liegt
-    const untenLeer = leiste.hidden;
-    $("#unten").hidden = untenLeer;
-    $("#runter-hinweis").hidden = untenLeer;
+    // Erst sichtbar nach der ersten Buchstaben-Karte (im Testmodus und für vergangene Tage immer)
+    leiste.hidden = tage.length === 0 || !(tresorInfoGesehen || TESTMODUS || tage.some(vorbei));
+    untenAktualisieren();
     const mini = $("#tresor-mini");
     mini.innerHTML = "";
     tage.filter((t) => TUERCHEN[t].buchstabe).sort((a, b) => mischWert(a) - mischWert(b))
@@ -1505,8 +1522,61 @@
     if (hinweise) mini.append(el("span", { class: "tresor-zusatz", text: `+ ${hinweise} ${TEXTE.hinweis}${hinweise > 1 ? "e" : ""}` }));
     const istNeu = [...neuImTresor].some((t) => tage.includes(t));
     leiste.classList.toggle("neu", istNeu);
-    $("#runter-hinweis").classList.toggle("neu", istNeu);
+    untenAktualisieren();
   }
+
+  // Unterer Bereich und „Zum Tresor“ nur zeigen, wenn dort schon etwas liegt
+  function untenAktualisieren() {
+    const tresorDa = !$("#tresor-leiste").hidden, walletDa = !$("#wallet-leiste").hidden;
+    const untenLeer = !tresorDa && !walletDa;
+    $("#unten").hidden = untenLeer;
+    $("#runter-hinweis").hidden = untenLeer;
+    $("#runter-hinweis .runter-text").textContent = tresorDa && walletDa ? TEXTE.zumTresorUndWallet : walletDa ? TEXTE.zurWallet : TEXTE.zumTresor;
+    $("#runter-hinweis").classList.toggle("neu", $("#tresor-leiste").classList.contains("neu") || $("#wallet-leiste").classList.contains("neu"));
+  }
+
+  // Karte schließen und runter zum Tresor bzw. zur Wallet scrollen
+  function zuUnten(ziel) {
+    overlaysSchliessen();
+    setTimeout(() => ($(ziel).hidden ? $("#unten") : $(ziel)).scrollIntoView({ behavior: reduziert ? "auto" : "smooth", block: "center" }), 450);
+  }
+
+  // ---------- Wallet (Gutscheine) ----------
+  // Ein Gutschein liegt drin, sobald das Türchen offen war (oder der Tag vorbei ist)
+  function walletInhalt() {
+    return Object.keys(TUERCHEN).map(Number).sort((a, b) => a - b)
+      .filter((t) => TUERCHEN[t].typ === "gutschein" && freigeschaltet(t) && (TESTMODUS || offen.has(t) || vorbei(t)));
+  }
+
+  function walletBauen() {
+    const tage = walletInhalt();
+    const leiste = $("#wallet-leiste");
+    leiste.hidden = tage.length === 0;
+    $("#wallet-mini").textContent = TEXTE.walletAnzahl(tage.length);
+    const istNeu = tage.some((t) => !walletGesehen.has(t));
+    leiste.classList.toggle("neu", istNeu);
+    untenAktualisieren();
+  }
+
+  function walletOeffnen() {
+    const tage = walletInhalt();
+    const liste = $("#wallet-liste");
+    liste.innerHTML = "";
+    tage.forEach((t, n) => {
+      const i = TUERCHEN[t];
+      const g = el("div", { class: "gutschein wallet-gutschein" + (walletGesehen.has(t) ? "" : " frisch") },
+        el("p", { class: "gutschein-label", text: `GUTSCHEIN · ${t}. Dezember` }),
+        el("h2", { text: i.titel || "" }),
+        i.text ? el("p", { class: "text", text: i.text }) : null);
+      g.style.animationDelay = `${n * 80}ms`;
+      liste.append(g);
+    });
+    tage.forEach((t) => walletGesehen.add(t));
+    schreib(SPEICHER.wallet, [...walletGesehen]);
+    walletBauen();
+    overlayOeffnen("#wallet-overlay");
+  }
+  $("#wallet-leiste").addEventListener("click", walletOeffnen);
 
   function tresorOeffnen() {
     const tage = tresorInhalt();
@@ -1989,6 +2059,7 @@
   kalenderBauen();
   untertitelSetzen();
   tresorLeisteBauen();
+  walletBauen();
   schnee.setAktiv(einstellungen.schnee);
   startbildschirm();
   installierenEinrichten();
