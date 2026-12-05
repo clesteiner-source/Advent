@@ -16,7 +16,7 @@
   const P = (typeof window.ADVENT_SPEICHER_PREFIX === "string" ? window.ADVENT_SPEICHER_PREFIX : "") + "advent-";
   const SPEICHER = {
     einstellungen: P + "einstellungen", offen: P + "offen", foto: P + "eigenes-foto",
-    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle", wallet: P + "wallet",
+    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle", puzzle: P + "puzzle", wallet: P + "wallet",
   };
 
   // Kurze Texte der Oberfläche
@@ -66,6 +66,12 @@
     wlTippHolen: "Tipp holen",
     wlNochEinTipp: "Noch einen Tipp",
     wlTipp: (n) => `Tipp ${n}:`,
+    // Puzzle
+    pzSitzen: (n, von) => `${n} von ${von} Teilen sitzen`,
+    pzVorlage: "Vorlage ansehen",
+    pzVorlageZu: "Vorlage ausblenden",
+    pzNummer: (n, von) => `Puzzle ${n} von ${von}`,
+    pzNaechstes: "Nächstes Puzzle",
   };
 
   // ---------- Speicher (sicher, falls localStorage blockiert ist) ----------
@@ -151,7 +157,7 @@
   // Vorschau im geöffneten Türchen:
   // 1. "vorschaubild" aus inhalte.js, 2. sonst das Bild, 3. sonst ein Standbild aus dem Video,
   // 4. sonst ein Symbol passend zum Typ
-  const SPIEL_TYPEN = ["bildquiz", "emojiquiz", "wordle"];
+  const SPIEL_TYPEN = ["bildquiz", "emojiquiz", "wordle", "puzzle"];
   const SYMBOLE = { emojiquiz: "❓", nachricht: "♥", gutschein: "🎟️", raetsel: "❓", video: "▶", foto: "♥" };
   // Gezeichnete Mini-Karte mit 💜-Pin als Vorschaubild für das Bild-Quiz
   const KARTEN_VORSCHAU = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240">
@@ -659,6 +665,8 @@
       teile.push(emojiquizBauen(tag, i));
     } else if (i.typ === "wordle") {
       teile.push(wordleBauen(tag, i));
+    } else if (i.typ === "puzzle") {
+      teile.push(puzzleBauen(tag, i));
     } else if (i.typ === "raetsel") {
       const geloest = zuerst && gespielt.has(tag);
       const loesung = el("p", { class: "loesung", text: i.loesung || "" });
@@ -1293,6 +1301,223 @@
 
     requestAnimationFrame(() => {
       if (stand.fertig) ende();
+      else if (stand.gestartet) spielen();
+      else einleitung();
+    });
+    return box;
+  }
+
+  // ---------- Puzzle (Teile tauschen: antippen oder ziehen) ----------
+  function puzzleBauen(tag, i) {
+    const SP = i.spalten || 5;
+    const ZE = i.zeilen || 6;
+    const N = SP * ZE;
+    const box = el("div", { class: "eq pz" });
+    const setze = (...k) => box.replaceChildren(...k.filter(Boolean));
+    const bilder = i.puzzles || [i.puzzle];
+    const schluessel = `${SPEICHER.puzzle}-${tag}-${bilder.join("|")}-${SP}x${ZE}`;
+    const stand = Object.assign({ gestartet: false, nr: 0, ordnungen: [], fertig: false, zwischen: false }, lies(schluessel, {}));
+    const merken = () => schreib(schluessel, stand);
+    const nachOben = () => { const k = $("#tuerchen-overlay .karte"); if (k) k.scrollTop = 0; };
+    const knopf = (text, aktion, leise) => {
+      const k = el("button", { class: leise ? "btn btn-leise weiter" : "btn weiter", type: "button", text });
+      k.addEventListener("click", aktion);
+      return el("div", { class: "spiel-unten" }, k);
+    };
+    const videoNochmal = (phase) => {
+      const k = el("button", { class: "btn btn-leise nochmal", type: "button", text: TEXTE.videoNochmal });
+      k.addEventListener("click", () => videoAbspielen(tag, i, phase));
+      return k;
+    };
+    const fertig = () => { if (!gespielt.has(tag)) spielEnde(tag, i); };
+    const hatStory = !!(i.story && (i.story.bilder || []).length);
+    const verhaeltnis = i.verhaeltnis || 0.75; // Breite / Höhe des Fotos
+
+    // Mischen: kein Teil liegt am Anfang schon richtig
+    function mischen() {
+      let o;
+      do {
+        o = [...Array(N).keys()];
+        for (let n = N - 1; n > 0; n--) { const k = Math.floor(Math.random() * (n + 1)); [o[n], o[k]] = [o[k], o[n]]; }
+      } while (o.some((t, p) => t === p));
+      return o;
+    }
+    bilder.forEach((_, n) => { const o = stand.ordnungen[n]; if (!Array.isArray(o) || o.length !== N) stand.ordnungen[n] = mischen(); });
+    const mehrere = bilder.length > 1;
+
+    const brett = (klasse) => el("div", { class: "pz-brett " + (klasse || ""), style: `aspect-ratio:${verhaeltnis}` });
+
+    // 1. Einleitung
+    function einleitung() {
+      setze(
+        i.video ? videoNochmal("start") : null,
+        el("h2", { text: i.titel || "" }),
+        i.text ? el("p", { class: "text", text: i.text }) : null,
+        knopf(i.knopf || TEXTE.eqLos, () => { stand.gestartet = true; merken(); spielen(); nachOben(); })
+      );
+    }
+
+    // Zwischen zwei Puzzles: fertiges Foto + „Nächstes Puzzle“
+    function zwischen() {
+      const b = brett("pz-fertig");
+      b.append(el("img", { class: "pz-ganz", src: bilder[stand.nr], alt: "" }));
+      setze(
+        el("p", { class: "wl-zaehler pz-zaehler", text: TEXTE.pzNummer(stand.nr + 1, bilder.length) }),
+        b,
+        el("p", { class: "eq-richtig pz-richtig", text: i.zwischenText || "" }),
+        knopf(TEXTE.pzNaechstes, () => { stand.nr++; stand.zwischen = false; merken(); spielen(); nachOben(); })
+      );
+      herzRegen(box);
+      nachOben();
+    }
+
+    // 2. Spielen
+    function spielen() {
+      const bild = bilder[stand.nr];
+      stand.ordnung = stand.ordnungen[stand.nr];
+      const b = brett();
+      const teile = [];
+      const zaehler = el("p", { class: "wl-zaehler pz-zaehler" });
+      const vorlage = el("img", { class: "pz-vorlage", src: bild, alt: "" });
+      vorlage.hidden = true;
+      let gewaehlt = null;
+      let sperre = false;
+
+      const platzieren = (t) => {
+        const p = stand.ordnung.indexOf(t.id);
+        t.p = p;
+        t.e.style.left = `${(p % SP) * 100 / SP}%`;
+        t.e.style.top = `${Math.floor(p / SP) * 100 / ZE}%`;
+        t.e.classList.toggle("pz-sitzt", p === t.id);
+      };
+      const zaehlen = () => {
+        const n = stand.ordnung.filter((t, p) => t === p).length;
+        zaehler.textContent = (mehrere ? TEXTE.pzNummer(stand.nr + 1, bilder.length) + " · " : "") + TEXTE.pzSitzen(n, N);
+        return n;
+      };
+
+      for (let id = 0; id < N; id++) {
+        const x = id % SP, y = Math.floor(id / SP);
+        const e = el("div", { class: "pz-teil" });
+        e.style.width = `${100 / SP}%`;
+        e.style.height = `${100 / ZE}%`;
+        e.style.backgroundImage = `url("${bild}")`;
+        e.style.backgroundSize = `${SP * 100}% ${ZE * 100}%`;
+        e.style.backgroundPosition = `${SP > 1 ? x * 100 / (SP - 1) : 0}% ${ZE > 1 ? y * 100 / (ZE - 1) : 0}%`;
+        const t = { id, e, p: 0 };
+        teile.push(t);
+        b.append(e);
+      }
+      teile.forEach(platzieren);
+      b.append(vorlage);
+      zaehlen();
+
+      const waehlen = (t) => {
+        if (gewaehlt) gewaehlt.e.classList.remove("pz-gewaehlt");
+        gewaehlt = t;
+        if (t) t.e.classList.add("pz-gewaehlt");
+      };
+
+      function tauschen(a, c) {
+        if (!a || !c || a === c) return;
+        const pa = a.p, pc = c.p;
+        stand.ordnung[pa] = c.id;
+        stand.ordnung[pc] = a.id;
+        merken();
+        platzieren(a); platzieren(c);
+        [a, c].forEach((t) => { if (t.p === t.id) { t.e.classList.remove("pz-pop"); void t.e.offsetWidth; t.e.classList.add("pz-pop"); } });
+        if (zaehlen() === N) {
+          const letztes = stand.nr >= bilder.length - 1;
+          if (letztes) stand.fertig = true; else stand.zwischen = true;
+          merken();
+          sperre = true;
+          setTimeout(() => { b.classList.add("pz-fertig"); }, reduziert ? 0 : 250);
+          setTimeout(letztes ? ende : zwischen, reduziert ? 0 : 1300);
+        }
+      }
+
+      // Antippen oder Ziehen
+      const teilBei = (x, y) => {
+        const r = b.getBoundingClientRect();
+        if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
+        const sp = Math.min(SP - 1, Math.floor((x - r.left) / r.width * SP));
+        const ze = Math.min(ZE - 1, Math.floor((y - r.top) / r.height * ZE));
+        const id = stand.ordnung[ze * SP + sp];
+        return teile[id];
+      };
+      let zug = null;
+      b.addEventListener("pointerdown", (ev) => {
+        if (sperre || !vorlage.hidden) return;
+        const t = teilBei(ev.clientX, ev.clientY);
+        if (!t || t.p === t.id) return;
+        ev.preventDefault();
+        zug = { t, x: ev.clientX, y: ev.clientY, gezogen: false, id: ev.pointerId };
+        try { b.setPointerCapture(ev.pointerId); } catch {}
+      });
+      b.addEventListener("pointermove", (ev) => {
+        if (!zug || ev.pointerId !== zug.id) return;
+        const dx = ev.clientX - zug.x, dy = ev.clientY - zug.y;
+        if (!zug.gezogen && Math.hypot(dx, dy) > 8) { zug.gezogen = true; waehlen(null); zug.t.e.classList.add("pz-zieht"); }
+        if (zug.gezogen) zug.t.e.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
+      });
+      const loslassen = (ev) => {
+        if (!zug || ev.pointerId !== zug.id) return;
+        const { t, gezogen } = zug;
+        zug = null;
+        if (gezogen) {
+          t.e.classList.remove("pz-zieht");
+          t.e.style.transform = "";
+          const ziel = teilBei(ev.clientX, ev.clientY);
+          if (ziel && ziel !== t && ziel.p !== ziel.id) tauschen(t, ziel);
+          return;
+        }
+        // Antippen: erstes Teil wählen, zweites tauscht
+        if (!gewaehlt) waehlen(t);
+        else if (gewaehlt === t) waehlen(null);
+        else { const a = gewaehlt; waehlen(null); tauschen(a, t); }
+      };
+      b.addEventListener("pointerup", loslassen);
+      b.addEventListener("pointercancel", (ev) => {
+        if (!zug || ev.pointerId !== zug.id) return;
+        zug.t.e.classList.remove("pz-zieht"); zug.t.e.style.transform = ""; zug = null;
+      });
+
+      // Vorlage ein-/ausblenden
+      const vorlageKnopf = el("button", { type: "button", class: "btn btn-leise", text: TEXTE.pzVorlage });
+      vorlageKnopf.addEventListener("click", () => {
+        vorlage.hidden = !vorlage.hidden;
+        vorlageKnopf.textContent = vorlage.hidden ? TEXTE.pzVorlage : TEXTE.pzVorlageZu;
+        waehlen(null);
+      });
+
+      setze(
+        i.frage ? el("p", { class: "eq-frage", text: i.frage }) : null,
+        zaehler, b,
+        i.hilfe ? el("p", { class: "pz-hilfe", text: i.hilfe }) : null,
+        el("div", { class: "spiel-unten" }, vorlageKnopf)
+      );
+    }
+
+    // 3. Ende: ganzes Foto
+    function ende() {
+      const schonGespielt = gespielt.has(tag);
+      const reihe = el("div", { class: "pz-ende" + (mehrere ? " pz-mehrere" : "") },
+        ...bilder.map((q) => { const b = brett("pz-fertig"); b.append(el("img", { class: "pz-ganz", src: q, alt: "" })); return b; }));
+      setze(
+        reihe,
+        el("p", { class: "eq-richtig pz-richtig", text: i.richtigText || "" }),
+        schonGespielt
+          ? (hatStory ? knopf(TEXTE.eqStoryNochmal, () => storyZeigen(i.story, () => {})) : null)
+          : knopf(TEXTE.weiter, () => (hatStory ? storyZeigen(i.story, fertig) : fertig())),
+        schonGespielt && hatEndVideo(i) ? el("div", { class: "spiel-unten" }, videoNochmal("ende")) : null
+      );
+      if (!schonGespielt) herzRegen(box);
+      nachOben();
+    }
+
+    requestAnimationFrame(() => {
+      if (stand.fertig) ende();
+      else if (stand.zwischen) zwischen();
       else if (stand.gestartet) spielen();
       else einleitung();
     });

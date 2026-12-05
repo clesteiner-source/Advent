@@ -179,6 +179,31 @@ Bis gleich! Ich freu mich schon!`,
     hinweis: `Es sind 3 bis 4 Teile.`,
   },
 
+  6: {
+    typ: "puzzle",
+    titel: "Puzzle",
+    text: `Happy Nikolaus und einen schönen 2. Advent! 💜 Heute warten zwei Fotos auf dich, jedes in 30 Teilen. Tipp zwei Teile nacheinander an, um sie zu tauschen, oder zieh ein Teil direkt an seinen Platz. Teile, die richtig liegen, bleiben dort.`,
+    knopf: "Los geht's",
+    // Die Fotos (hochkant 3:4), werden nacheinander gepuzzelt, und wie viele Teile
+    puzzles: ["bilder/tag6-puzzle1.jpg", "bilder/tag6-puzzle2.jpg"],
+    spalten: 5,
+    zeilen: 6,
+    hilfe: "Zwei Teile antippen = tauschen",
+    zwischenText: "Eins geschafft! 💜",
+    richtigText: "Geschafft! 💜",
+    story: {
+      titel: "Hier ein kleines Best-of:",
+      sekunden: 5,
+      bilder: ["bilder/tag6-1.jpg", "bilder/tag6-2.jpg", "bilder/tag6-3.jpg", "bilder/tag6-4.jpg", "bilder/tag6-5.jpg"],
+    },
+    vorschaubild: "bilder/tag6-vorschau.jpg",
+    video: "videos/tag6.mp4",
+    videobild: "bilder/tag6-video.jpg",
+    videoEnde: "videos/tag6-ende.mp4",
+    videobildEnde: "bilder/tag6-ende-video.jpg",
+    buchstabe: "N",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {

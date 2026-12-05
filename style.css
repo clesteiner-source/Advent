@@ -561,3 +561,24 @@ body[data-theme="foto"] .start {
 .wallet-gutschein.frisch { outline: 3px solid color-mix(in srgb, var(--karte-akzent) 35%, transparent); outline-offset: 3px; }
 .karte .gutschein-hinweis { text-align: center; font-size: 15px; opacity: .85; margin-top: 18px; }
 @media (prefers-reduced-motion: reduce) { .wallet-gutschein { animation: none !important; } }
+
+/* ============ Puzzle ============ */
+.pz-zaehler { text-align: center; }
+.pz-brett { position: relative; width: min(100%, 360px); margin: 6px auto 4px; border-radius: 12px; overflow: hidden;
+  background: color-mix(in srgb, var(--karte-text, #333) 12%, transparent); touch-action: none; user-select: none; -webkit-user-select: none; }
+.pz-teil { position: absolute; background-repeat: no-repeat; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .75);
+  transition: left .28s cubic-bezier(.4, 0, .2, 1), top .28s cubic-bezier(.4, 0, .2, 1), box-shadow .3s; cursor: pointer; }
+.pz-teil.pz-sitzt { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .25); cursor: default; }
+.pz-teil.pz-gewaehlt { box-shadow: inset 0 0 0 3px var(--karte-akzent); z-index: 2; filter: brightness(1.08); }
+.pz-teil.pz-zieht { z-index: 5; transition: none; box-shadow: 0 8px 20px rgba(0, 0, 0, .35), inset 0 0 0 2px var(--karte-akzent); }
+.pz-teil.pz-pop { animation: pzPop .4s ease; }
+@keyframes pzPop { 40% { filter: brightness(1.35); } }
+.pz-brett.pz-fertig .pz-teil { box-shadow: none; }
+.pz-vorlage, .pz-ganz { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 6; }
+.pz-ganz { position: static; display: block; }
+.pz-hilfe { text-align: center; font-size: 14px; opacity: .65; margin: 4px 0 0; }
+.pz-richtig { margin-top: 10px; }
+.pz-ende.pz-mehrere { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pz-ende.pz-mehrere .pz-brett { margin: 6px 0 4px; }
+.pz-ende.pz-mehrere { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pz-ende.pz-mehrere .pz-brett { margin: 6px 0 4px; }
