@@ -204,6 +204,32 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "N",
   },
 
+  7: {
+    typ: "playlist",
+    titel: "Heute gibt's was auf die Ohren 🎶",
+    // Gruppe, unter der die Songs in „Unsere Playlist“ stehen
+    gruppe: "Englische Banger",
+    // Song des Tages: groß oben. cover = Bild-Nummer von Spotify, spotify = Song-Nummer von Spotify
+    songDesTages: { titel: "Hey There Delilah", interpret: "Plain White T's", satz: "Hey there Lalaina 💜", spotify: "4RCWB3V8V0dignt99LZ8vH", cover: "beae6e69d6505fd379ef3081" },
+    zwischentitel: "Dazu ein paar englische Banger:",
+    songs: [
+      { titel: "Ride", interpret: "Twenty One Pilots", spotify: "2Z8WuEywRWYTKe1NybPQEW", cover: "2df0d98a423025032d0db1f7" },
+      { titel: "Bitter Sweet Symphony", interpret: "The Verve", spotify: "57iDDD9N9tTWe75x6qhStw", cover: "707d13d3f87652e737e94d45" },
+      { titel: "Wake Me Up", interpret: "Avicii", spotify: "0nrRP2bk19rLc0orkWPQk2", cover: "e14f11f796cef9f9a82691a7" },
+      { titel: "Kids", interpret: "MGMT", spotify: "1jJci4qxiYcOHhQR247rEU", cover: "abdf7749aeb5229dbf305f03" },
+      { titel: "Mr. Brightside", interpret: "The Killers", spotify: "003vvx7Niy0yvhvHt4a68B", cover: "ccdddd46119a4ff53eaf1f5d" },
+      { titel: "Teenage Dirtbag", interpret: "Wheatus", spotify: "25FTMokYEbEWHEdss5JLZS", cover: "0a3740efa638f10f14fabc46" },
+      { titel: "Starships", interpret: "Nicki Minaj", spotify: "1oHNvJVbFkexQc0BpQp7Y4", cover: "85235715597dcd07bb9e0f84" },
+    ],
+    tippText: "Tipp auf einen Song, dann geht er in Spotify auf.",
+    verweisTitel: "Deine Playlist",
+    verweisText: `Alle Songs findest du ab jetzt unten auf der Startseite in „Unsere Playlist“, gleich bei Tresor und Wallet. Bis Weihnachten kommen noch ein paar dazu. 🎶`,
+    vorschaubild: "https://i.scdn.co/image/ab67616d00001e02beae6e69d6505fd379ef3081",
+    video: "videos/tag7.mp4",
+    videobild: "bilder/tag7-video.jpg",
+    buchstabe: "I",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {

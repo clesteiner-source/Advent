@@ -16,7 +16,7 @@
   const P = (typeof window.ADVENT_SPEICHER_PREFIX === "string" ? window.ADVENT_SPEICHER_PREFIX : "") + "advent-";
   const SPEICHER = {
     einstellungen: P + "einstellungen", offen: P + "offen", foto: P + "eigenes-foto",
-    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle", puzzle: P + "puzzle", wallet: P + "wallet",
+    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle", puzzle: P + "puzzle", wallet: P + "wallet", playlist: P + "playlist",
   };
 
   // Kurze Texte der Oberfläche
@@ -72,6 +72,10 @@
     pzVorlageZu: "Vorlage ausblenden",
     pzNummer: (n, von) => `Puzzle ${n} von ${von}`,
     pzNaechstes: "Nächstes Puzzle",
+    // Playlist
+    zurPlaylist: "Zur Playlist",
+    songDesTages: "Song des Tages",
+    playlistAnzahl: (n) => `${n} ${n === 1 ? "Song" : "Songs"}`,
   };
 
   // ---------- Speicher (sicher, falls localStorage blockiert ist) ----------
@@ -90,6 +94,7 @@
   const gesammelt = new Set(lies(SPEICHER.tresor, []));
   const neuImTresor = new Set(lies(SPEICHER.tresorNeu, []));
   const walletGesehen = new Set(lies(SPEICHER.wallet, []));
+  const playlistGesehen = new Set(lies(SPEICHER.playlist, []));
   // Der Tresor erscheint erst, nachdem sie die Erklärung beim ersten Buchstaben gesehen hat
   let tresorInfoGesehen = lies(SPEICHER.tresorInfo, false) === true;
   // Türchen mit Spiel: Begrüßungsvideo (video) → Spiel → zweites Video (videoEnde) → Buchstabe
@@ -158,7 +163,7 @@
   // 1. "vorschaubild" aus inhalte.js, 2. sonst das Bild, 3. sonst ein Standbild aus dem Video,
   // 4. sonst ein Symbol passend zum Typ
   const SPIEL_TYPEN = ["bildquiz", "emojiquiz", "wordle", "puzzle"];
-  const SYMBOLE = { emojiquiz: "❓", nachricht: "♥", gutschein: "🎟️", raetsel: "❓", video: "▶", foto: "♥" };
+  const SYMBOLE = { playlist: "🎶", emojiquiz: "❓", nachricht: "♥", gutschein: "🎟️", raetsel: "❓", video: "▶", foto: "♥" };
   // Gezeichnete Mini-Karte mit 💜-Pin als Vorschaubild für das Bild-Quiz
   const KARTEN_VORSCHAU = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240">
 <rect width="200" height="240" fill="#f2efe9"/>
@@ -238,6 +243,7 @@
       schreib(SPEICHER.offen, [...offen]);
       untertitelSetzen();
       walletBauen();
+      playlistLeisteBauen();
     }
     // Begrüßungsvideo läuft bei jedem Öffnen
     const istVideo = !!inhalt.video;
@@ -577,8 +583,8 @@
       karteZeigen(vbTag, vbInhalt);
       return;
     }
-    // Gutschein: erst die Gutschein-Karte, Buchstabe/Hinweis danach über „Weiter“
-    if (vbInhalt.typ === "gutschein") { karteZeigen(vbTag, vbInhalt); return; }
+    // Gutschein und Playlist: erst die Karte, Buchstabe/Hinweis danach über „Weiter“
+    if (vbInhalt.typ === "gutschein" || vbInhalt.typ === "playlist") { karteZeigen(vbTag, vbInhalt); return; }
     const neu = tresorSammeln(vbTag);
     if ((vbInhalt.buchstabe || vbInhalt.hinweis) && neu) abschlussZeigen(vbTag, vbInhalt);
     else if (vbInhalt.titel || vbInhalt.text) karteZeigen(vbTag, vbInhalt);
@@ -631,7 +637,7 @@
       teile.push(el("img", { src: i.bild, alt: i.titel || "", loading: "lazy" }));
     }
     // Ohne Video kommt der Buchstabe gleich beim Öffnen in den Tresor (beim Gutschein erst nach „Weiter“)
-    if (!i.video && i.typ !== "gutschein") tresorSammeln(tag);
+    if (!i.video && i.typ !== "gutschein" && i.typ !== "playlist") tresorSammeln(tag);
 
     // Knopf unter dem Spiel: beim ersten Mal weiter, danach das zweite Video nochmal ansehen
     const videoKnopf = () => {
@@ -667,6 +673,8 @@
       teile.push(wordleBauen(tag, i));
     } else if (i.typ === "puzzle") {
       teile.push(puzzleBauen(tag, i));
+    } else if (i.typ === "playlist") {
+      teile.push(playlistBauen(tag, i));
     } else if (i.typ === "raetsel") {
       const geloest = zuerst && gespielt.has(tag);
       const loesung = el("p", { class: "loesung", text: i.loesung || "" });
@@ -1698,7 +1706,7 @@
       zt.addEventListener("click", () => zuUnten("#tresor-leiste"));
       knoepfe.append(zt);
     }
-    if (!hatEndVideo(i) && i.video && i.typ !== "gutschein") {
+    if (!hatEndVideo(i) && i.video && i.typ !== "gutschein" && i.typ !== "playlist") {
       const nochmal = el("button", { class: "btn btn-leise", type: "button", text: TEXTE.videoNochmal });
       nochmal.addEventListener("click", () => videoAbspielen(tag, i, hatEndVideo(i) ? "ende" : "start"));
       knoepfe.append(nochmal);
@@ -1752,12 +1760,16 @@
 
   // Unterer Bereich und „Zum Tresor“ nur zeigen, wenn dort schon etwas liegt
   function untenAktualisieren() {
-    const tresorDa = !$("#tresor-leiste").hidden, walletDa = !$("#wallet-leiste").hidden;
-    const untenLeer = !tresorDa && !walletDa;
+    const leisten = [["#tresor-leiste", "zum Tresor"], ["#wallet-leiste", "zur Wallet"], ["#playlist-leiste", "zur Playlist"]]
+      .filter(([sel]) => !$(sel).hidden);
+    const untenLeer = leisten.length === 0;
     $("#unten").hidden = untenLeer;
     $("#runter-hinweis").hidden = untenLeer;
-    $("#runter-hinweis .runter-text").textContent = tresorDa && walletDa ? TEXTE.zumTresorUndWallet : walletDa ? TEXTE.zurWallet : TEXTE.zumTresor;
-    $("#runter-hinweis").classList.toggle("neu", $("#tresor-leiste").classList.contains("neu") || $("#wallet-leiste").classList.contains("neu"));
+    // „Zum Tresor“, „Zum Tresor und zur Wallet“, „Zum Tresor, zur Wallet und zur Playlist“
+    const teile = leisten.map(([, t]) => t);
+    const satz = teile.length > 1 ? teile.slice(0, -1).join(", ") + " und " + teile[teile.length - 1] : (teile[0] || "zum Tresor");
+    $("#runter-hinweis .runter-text").textContent = satz.charAt(0).toUpperCase() + satz.slice(1);
+    $("#runter-hinweis").classList.toggle("neu", leisten.some(([sel]) => $(sel).classList.contains("neu")));
   }
 
   // Karte schließen und runter zum Tresor bzw. zur Wallet scrollen
@@ -1829,6 +1841,120 @@
     e.preventDefault();
     $("#unten").scrollIntoView({ behavior: reduziert ? "auto" : "smooth", block: "start" });
   });
+
+  // ---------- Playlist ----------
+  const coverUrl = (id, gross) => `https://i.scdn.co/image/ab67616d${gross ? "0000b273" : "00001e02"}${id}`;
+  const spotifyUrl = (id) => `https://open.spotify.com/track/${id}`;
+  const alleSongs = (i) => (i.songDesTages ? [Object.assign({ desTages: true }, i.songDesTages)] : []).concat(i.songs || []);
+
+  // Cover mit Ersatz (lila Fläche mit Note), falls das Bild nicht lädt
+  function coverBild(klasse, src, alt) {
+    const img = el("img", { src, alt, loading: "lazy" });
+    img.addEventListener("error", () => img.remove());
+    return el("span", { class: "cover " + klasse }, img);
+  }
+
+  // Eine Zeile wie in Spotify: Cover, Titel, Interpret, ▶. Antippen öffnet den Song.
+  // Den Satz zum Song gibt es nur im Türchen, nicht in „Unsere Playlist“.
+  function songZeile(s, n, mitSatz) {
+    const a = el("a", { class: "song", href: spotifyUrl(s.spotify), target: "_blank", rel: "noopener" },
+      coverBild("song-cover", coverUrl(s.cover), ""),
+      el("span", { class: "song-info" },
+        el("span", { class: "song-titel", text: s.titel }),
+        el("span", { class: "song-interpret", text: s.interpret }),
+        mitSatz && s.satz ? el("span", { class: "song-satz", text: s.satz }) : null),
+      el("span", { class: "song-play", "aria-hidden": "true" }));
+    a.querySelector(".song-play").innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>';
+    a.style.animationDelay = `${300 + n * 110}ms`;
+    return a;
+  }
+
+  function playlistBauen(tag, i) {
+    const box = el("div", { class: "playlist" });
+    function songsZeigen() {
+      box.innerHTML = "";
+      const d = i.songDesTages;
+      if (i.titel) box.append(el("h2", { text: i.titel }));
+      if (d) {
+        const platte = el("a", { class: "platte", href: spotifyUrl(d.spotify), target: "_blank", rel: "noopener" },
+          el("span", { class: "platte-scheibe", "aria-hidden": "true" }),
+          coverBild("platte-cover", coverUrl(d.cover, true), `${d.titel} – ${d.interpret}`));
+        box.append(el("div", { class: "des-tages" },
+          el("p", { class: "gutschein-label", text: TEXTE.songDesTages }),
+          platte,
+          el("p", { class: "des-tages-titel", text: d.titel }),
+          el("p", { class: "song-interpret", text: d.interpret }),
+          d.satz ? el("p", { class: "des-tages-satz", text: d.satz }) : null));
+      }
+      if (i.songs && i.songs.length) {
+        if (i.zwischentitel) box.append(el("p", { class: "playlist-zwischen", text: i.zwischentitel }));
+        box.append(el("div", { class: "song-liste" }, ...i.songs.map((s, n) => songZeile(s, n, true))));
+      }
+      if (i.tippText) box.append(el("p", { class: "playlist-tipp", text: i.tippText }));
+      const w = el("button", { class: "btn weiter", type: "button", text: TEXTE.weiter });
+      w.addEventListener("click", () => { verweisZeigen(); $("#tuerchen-overlay .karte").scrollTop = 0; });
+      box.append(el("div", { class: "spiel-unten" }, w));
+    }
+    function verweisZeigen() {
+      box.innerHTML = "";
+      box.append(
+        el("div", { class: "tresor-gross playlist-gross", "aria-hidden": "true" }),
+        el("h2", { text: i.verweisTitel || "" }),
+        el("p", { class: "text", text: i.verweisText || "" }));
+      box.querySelector(".playlist-gross").innerHTML = NOTEN_SVG;
+      playlistLeisteBauen();
+      const knoepfe = el("div", { class: "zeile abschluss-knoepfe" });
+      if (hatTresorInhalt(tag) && !gesammelt.has(tag)) {
+        const w = el("button", { class: "btn", type: "button", text: TEXTE.weiter });
+        w.addEventListener("click", () => { gespielt.add(tag); schreib(SPEICHER.gespielt, [...gespielt]); tresorSammeln(tag); abschlussZeigen(tag, i); });
+        knoepfe.append(w);
+      } else {
+        const z = el("button", { class: "btn", type: "button", text: TEXTE.zurPlaylist });
+        z.addEventListener("click", () => zuUnten("#playlist-leiste"));
+        knoepfe.append(z);
+      }
+      box.append(knoepfe);
+    }
+    songsZeigen();
+    return box;
+  }
+
+  const NOTEN_SVG = '<svg viewBox="0 0 120 100" width="120" height="100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M45 74V20l50-10v54"/><path d="M45 34l50-10"/><circle cx="34" cy="74" r="11"/><circle cx="84" cy="64" r="11"/></svg>';
+
+  // Tage mit Songs, die schon freigeschaltet sind (Türchen offen oder Tag vorbei)
+  function playlistTage() {
+    return Object.keys(TUERCHEN).map(Number).sort((a, b) => a - b)
+      .filter((t) => TUERCHEN[t].typ === "playlist" && freigeschaltet(t) && (TESTMODUS || offen.has(t) || vorbei(t)));
+  }
+
+  function playlistLeisteBauen() {
+    const tage = playlistTage();
+    const leiste = $("#playlist-leiste");
+    leiste.hidden = tage.length === 0;
+    const n = tage.reduce((s, t) => s + alleSongs(TUERCHEN[t]).length, 0);
+    $("#playlist-mini").textContent = TEXTE.playlistAnzahl(n);
+    leiste.classList.toggle("neu", tage.some((t) => !playlistGesehen.has(t)));
+    untenAktualisieren();
+  }
+
+  function playlistOeffnen() {
+    const tage = playlistTage();
+    const liste = $("#playlist-liste");
+    liste.innerHTML = "";
+    let n = 0;
+    tage.forEach((t) => {
+      const i = TUERCHEN[t];
+      const gruppe = el("div", { class: "playlist-gruppe" + (playlistGesehen.has(t) ? "" : " frisch") },
+        el("p", { class: "gutschein-label", text: `${(i.gruppe || "").toUpperCase()} · ${t}. Dezember` }));
+      alleSongs(i).forEach((s) => gruppe.append(songZeile(s, n++)));
+      liste.append(gruppe);
+    });
+    tage.forEach((t) => playlistGesehen.add(t));
+    schreib(SPEICHER.playlist, [...playlistGesehen]);
+    playlistLeisteBauen();
+    overlayOeffnen("#playlist-overlay");
+  }
+  $("#playlist-leiste").addEventListener("click", playlistOeffnen);
 
   // ---------- Overlays ----------
   let letzterFokus = null;
@@ -2285,6 +2411,7 @@
   untertitelSetzen();
   tresorLeisteBauen();
   walletBauen();
+  playlistLeisteBauen();
   schnee.setAktiv(einstellungen.schnee);
   startbildschirm();
   installierenEinrichten();
