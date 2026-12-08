@@ -16,7 +16,7 @@
   const P = (typeof window.ADVENT_SPEICHER_PREFIX === "string" ? window.ADVENT_SPEICHER_PREFIX : "") + "advent-";
   const SPEICHER = {
     einstellungen: P + "einstellungen", offen: P + "offen", foto: P + "eigenes-foto",
-    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle", puzzle: P + "puzzle", wallet: P + "wallet", playlist: P + "playlist",
+    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle", puzzle: P + "puzzle", memory: P + "memory", wallet: P + "wallet", playlist: P + "playlist",
   };
 
   // Kurze Texte der Oberfläche
@@ -72,6 +72,8 @@
     pzVorlageZu: "Vorlage ausblenden",
     pzNummer: (n, von) => `Puzzle ${n} von ${von}`,
     pzNaechstes: "Nächstes Puzzle",
+    // Memory
+    mmPaare: (n, von) => `${n} von ${von} Paaren gefunden`,
     // Playlist
     zurPlaylist: "Zur Playlist",
     songDesTages: "Song des Tages",
@@ -162,7 +164,7 @@
   // Vorschau im geöffneten Türchen:
   // 1. "vorschaubild" aus inhalte.js, 2. sonst das Bild, 3. sonst ein Standbild aus dem Video,
   // 4. sonst ein Symbol passend zum Typ
-  const SPIEL_TYPEN = ["bildquiz", "emojiquiz", "wordle", "puzzle"];
+  const SPIEL_TYPEN = ["bildquiz", "emojiquiz", "wordle", "puzzle", "memory"];
   const SYMBOLE = { playlist: "🎶", emojiquiz: "❓", nachricht: "♥", gutschein: "🎟️", raetsel: "❓", video: "▶", foto: "♥" };
   // Gezeichnete Mini-Karte mit 💜-Pin als Vorschaubild für das Bild-Quiz
   const KARTEN_VORSCHAU = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240">
@@ -673,6 +675,8 @@
       teile.push(wordleBauen(tag, i));
     } else if (i.typ === "puzzle") {
       teile.push(puzzleBauen(tag, i));
+    } else if (i.typ === "memory") {
+      teile.push(memoryBauen(tag, i));
     } else if (i.typ === "playlist") {
       teile.push(playlistBauen(tag, i));
     } else if (i.typ === "raetsel") {
@@ -1526,6 +1530,126 @@
     requestAnimationFrame(() => {
       if (stand.fertig) ende();
       else if (stand.zwischen) zwischen();
+      else if (stand.gestartet) spielen();
+      else einleitung();
+    });
+    return box;
+  }
+
+  // ---------- Memory: Paare aus Titel + Foto ----------
+  function memoryBauen(tag, i) {
+    const paare = i.paare || [];
+    const N = paare.length;
+    const box = el("div", { class: "eq mm" });
+    const setze = (...k) => box.replaceChildren(...k.filter(Boolean));
+    const schluessel = `${SPEICHER.memory}-${tag}-${paare.map((p) => p.bild).join("|")}`;
+    const stand = Object.assign({ gestartet: false, ordnung: [], gefunden: [], fertig: false }, lies(schluessel, {}));
+    const merken = () => schreib(schluessel, stand);
+    const nachOben = () => { const k = $("#tuerchen-overlay .karte"); if (k) k.scrollTop = 0; };
+    const knopf = (text, aktion, leise) => {
+      const k = el("button", { class: leise ? "btn btn-leise weiter" : "btn weiter", type: "button", text });
+      k.addEventListener("click", aktion);
+      return el("div", { class: "spiel-unten" }, k);
+    };
+    const videoNochmal = (phase) => {
+      const k = el("button", { class: "btn btn-leise nochmal", type: "button", text: TEXTE.videoNochmal });
+      k.addEventListener("click", () => videoAbspielen(tag, i, phase));
+      return k;
+    };
+    const fertig = () => { if (!gespielt.has(tag)) spielEnde(tag, i); };
+    const hatStory = !!(i.story && (i.story.bilder || []).length);
+
+    // Karten: 0..N-1 = Fotos, N..2N-1 = Titel. Paar-Nummer = Karte % N
+    if (!Array.isArray(stand.ordnung) || stand.ordnung.length !== 2 * N) {
+      const o = [...Array(2 * N).keys()];
+      for (let n = o.length - 1; n > 0; n--) { const k = Math.floor(Math.random() * (n + 1)); [o[n], o[k]] = [o[k], o[n]]; }
+      stand.ordnung = o;
+      stand.gefunden = [];
+    }
+
+    function einleitung() {
+      setze(
+        i.video ? videoNochmal("start") : null,
+        el("h2", { text: i.titel || "" }),
+        i.text ? el("p", { class: "text", text: i.text }) : null,
+        knopf(i.knopf || TEXTE.eqLos, () => { stand.gestartet = true; merken(); spielen(); nachOben(); })
+      );
+    }
+
+    function spielen() {
+      const zaehler = el("p", { class: "wl-zaehler" });
+      const zaehlen = () => { zaehler.textContent = TEXTE.mmPaare(stand.gefunden.length, N); };
+      const brett = el("div", { class: "mm-brett" });
+      let offen = [];
+      let sperre = false;
+      const karten = stand.ordnung.map((k) => {
+        const paar = k % N;
+        const istBild = k < N;
+        const vorne = istBild
+          ? el("div", { class: "mm-vorne mm-bild" }, el("img", { src: paare[paar].bild, alt: "", draggable: "false" }))
+          : el("div", { class: "mm-vorne mm-titel" }, el("span", { text: paare[paar].titel }));
+        const karte = el("button", { class: "mm-karte", type: "button", "aria-label": "Karte" },
+          el("div", { class: "mm-innen" }, el("div", { class: "mm-hinten" }, el("span", { text: "💜" })), vorne));
+        const c = { karte, paar };
+        if (stand.gefunden.includes(paar)) karte.classList.add("mm-offen", "mm-gefunden");
+        karte.addEventListener("click", () => tippen(c));
+        brett.append(karte);
+        return c;
+      });
+
+      function tippen(c) {
+        if (sperre || c.karte.classList.contains("mm-offen")) return;
+        c.karte.classList.add("mm-offen");
+        offen.push(c);
+        if (offen.length < 2) return;
+        const [a, b] = offen;
+        offen = [];
+        if (a.paar === b.paar) {
+          stand.gefunden.push(a.paar);
+          merken();
+          setTimeout(() => {
+            [a, b].forEach((x) => x.karte.classList.add("mm-gefunden", "mm-pop"));
+            zaehlen();
+            if (stand.gefunden.length === N) {
+              stand.fertig = true; merken();
+              sperre = true;
+              setTimeout(ende, reduziert ? 0 : 1100);
+            }
+          }, reduziert ? 0 : 350);
+        } else {
+          sperre = true;
+          setTimeout(() => {
+            [a, b].forEach((x) => x.karte.classList.remove("mm-offen"));
+            sperre = false;
+          }, reduziert ? 500 : 1100);
+        }
+      }
+
+      zaehlen();
+      setze(zaehler, brett, i.hilfe ? el("p", { class: "pz-hilfe", text: i.hilfe }) : null);
+    }
+
+    function ende() {
+      const schonGespielt = gespielt.has(tag);
+      const liste = el("div", { class: "mm-liste" },
+        ...paare.map((p) => el("figure", { class: "mm-eintrag" },
+          el("img", { src: p.bild, alt: "", loading: "lazy" }),
+          el("figcaption", { text: p.titel }))));
+      setze(
+        el("p", { class: "eq-richtig", text: i.richtigText || "" }),
+        i.uebersichtTitel ? el("p", { class: "mm-ueber", text: i.uebersichtTitel }) : null,
+        liste,
+        schonGespielt
+          ? (hatStory ? knopf(TEXTE.eqStoryNochmal, () => storyZeigen(i.story, () => {})) : null)
+          : knopf(TEXTE.weiter, () => (hatStory ? storyZeigen(i.story, fertig) : fertig())),
+        schonGespielt && hatEndVideo(i) ? el("div", { class: "spiel-unten" }, videoNochmal("ende")) : null
+      );
+      if (!schonGespielt) herzRegen(box);
+      nachOben();
+    }
+
+    requestAnimationFrame(() => {
+      if (stand.fertig) ende();
       else if (stand.gestartet) spielen();
       else einleitung();
     });

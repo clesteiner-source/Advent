@@ -230,6 +230,26 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "I",
   },
 
+  8: {
+    typ: "memory",
+    titel: "Memory",
+    text: `Heute geht's um unsere Dates 💜 Zu jedem Date gehört ein Foto. Tipp zwei Karten an. Passen sie zusammen, bleiben sie offen.`,
+    knopf: "Los geht's",
+    // Je Paar: Foto + Titel des Dates (Karten werden gemischt)
+    paare: [
+      { bild: "bilder/tag8-1.jpg", titel: "Erstes Date hehe 💜" },
+      { bild: "bilder/tag8-2.jpg", titel: "Backennnn" },
+      { bild: "bilder/tag8-3.jpg", titel: "Double-Date" },
+      { bild: "bilder/tag8-4.jpg", titel: "Schiiiiiii-foan" },
+      { bild: "bilder/tag8-5.jpg", titel: "Falcons-Date" },
+      { bild: "bilder/tag8-6.jpg", titel: "„Einfach die Kulturigen“-Date" },
+    ],
+    richtigText: "Alle Dates gefunden! 💜",
+    uebersichtTitel: "Unsere Dates:",
+    vorschaubild: "bilder/tag8-vorschau.jpg",
+    buchstabe: "S",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {

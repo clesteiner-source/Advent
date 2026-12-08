@@ -626,3 +626,26 @@ body[data-theme="foto"] .start {
 .playlist-gruppe .gutschein-label { font-weight: 800; letter-spacing: .14em; font-size: 12px; color: var(--karte-akzent); margin: 0 6px 6px; }
 .playlist-gruppe.frisch { outline: 3px solid color-mix(in srgb, var(--karte-akzent) 35%, transparent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .platte, .platte-scheibe, .song { animation: none !important; } .platte-scheibe { left: 42%; } }
+
+/* Memory */
+.mm-brett { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(100%, 360px); margin: 6px auto 4px; }
+.mm-karte { all: unset; display: block; aspect-ratio: 3 / 4; perspective: 700px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mm-innen { position: relative; width: 100%; height: 100%; transition: transform .45s ease; transform-style: preserve-3d; }
+.mm-karte.mm-offen .mm-innen { transform: rotateY(180deg); }
+.mm-hinten, .mm-vorne { position: absolute; inset: 0; border-radius: 10px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
+.mm-hinten { display: grid; place-items: center; font-size: 26px; background: linear-gradient(135deg, #7b4fb0, #4b2a78);
+  background-image: radial-gradient(circle at 30% 25%, rgba(255,255,255,.18), transparent 45%), linear-gradient(135deg, #8a5cc2, #4b2a78); }
+.mm-vorne { transform: rotateY(180deg); background: var(--karte-bg); }
+.mm-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mm-titel { display: grid; place-items: center; padding: 8px; text-align: center; font-weight: 700; font-size: 14px; line-height: 1.25;
+  color: var(--karte-text); background: #f1e9fa; box-shadow: inset 0 0 0 2px #b79ad9, 0 2px 6px rgba(0, 0, 0, .18); }
+.mm-karte.mm-gefunden .mm-vorne { box-shadow: inset 0 0 0 3px #8a5cc2, 0 2px 6px rgba(0, 0, 0, .18); }
+.mm-karte.mm-gefunden { cursor: default; }
+.mm-karte.mm-pop .mm-innen { animation: mmPop .45s ease; }
+@keyframes mmPop { 0% { transform: rotateY(180deg) scale(1); } 45% { transform: rotateY(180deg) scale(1.08); } 100% { transform: rotateY(180deg) scale(1); } }
+.mm-ueber { font-weight: 700; margin: 4px 0 8px; }
+.mm-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mm-eintrag { margin: 0; }
+.mm-eintrag img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; display: block; }
+.mm-eintrag figcaption { font-size: 14px; font-weight: 600; text-align: center; margin-top: 4px; line-height: 1.25; }
+@media (prefers-reduced-motion: reduce) { .mm-innen { transition: none; } }
