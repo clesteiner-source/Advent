@@ -74,6 +74,7 @@
     pzNaechstes: "Nächstes Puzzle",
     // Memory
     mmPaare: (n, von) => `${n} von ${von} Paaren gefunden`,
+    mmNochmal: "Nochmal spielen",
     // Playlist
     zurPlaylist: "Zur Playlist",
     songDesTages: "Song des Tages",
@@ -1560,12 +1561,13 @@
     const hatStory = !!(i.story && (i.story.bilder || []).length);
 
     // Karten: 0..N-1 = Fotos, N..2N-1 = Titel. Paar-Nummer = Karte % N
-    if (!Array.isArray(stand.ordnung) || stand.ordnung.length !== 2 * N) {
+    const mischen = () => {
       const o = [...Array(2 * N).keys()];
       for (let n = o.length - 1; n > 0; n--) { const k = Math.floor(Math.random() * (n + 1)); [o[n], o[k]] = [o[k], o[n]]; }
       stand.ordnung = o;
       stand.gefunden = [];
-    }
+    };
+    if (!Array.isArray(stand.ordnung) || stand.ordnung.length !== 2 * N) mischen();
 
     function einleitung() {
       setze(
@@ -1642,7 +1644,8 @@
         schonGespielt
           ? (hatStory ? knopf(TEXTE.eqStoryNochmal, () => storyZeigen(i.story, () => {})) : null)
           : knopf(TEXTE.weiter, () => (hatStory ? storyZeigen(i.story, fertig) : fertig())),
-        schonGespielt && hatEndVideo(i) ? el("div", { class: "spiel-unten" }, videoNochmal("ende")) : null
+        schonGespielt && hatEndVideo(i) ? el("div", { class: "spiel-unten" }, videoNochmal("ende")) : null,
+        knopf(TEXTE.mmNochmal, () => { mischen(); stand.fertig = false; stand.gestartet = true; merken(); spielen(); nachOben(); }, true)
       );
       if (!schonGespielt) herzRegen(box);
       nachOben();
