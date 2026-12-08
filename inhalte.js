@@ -247,6 +247,11 @@ Bis gleich! Ich freu mich schon!`,
     richtigText: "Alle Dates gefunden! 💜",
     uebersichtTitel: "Unsere Dates:",
     vorschaubild: "bilder/tag8-vorschau.jpg",
+    // Kurzes Video zur Begrüßung, zweites Video nennt den Buchstaben
+    video: "videos/tag8.mp4",
+    videobild: "bilder/tag8-video.jpg",
+    videoEnde: "videos/tag8-ende.mp4",
+    videobildEnde: "bilder/tag8-ende-video.jpg",
     buchstabe: "S",
   },
 
