@@ -255,6 +255,24 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "S",
   },
 
+  9: {
+    typ: "bildquiz",
+    titel: "Wo und wann war das? Runde 2",
+    text: `Du kennst das Spiel schon 😉 Wieder ein paar Fotos von uns: Tipp auf die Karte, wo wir waren, und such dir den Tag aus. 💜`,
+    kartenStart: [50.5, 6, 4],
+    runden: [
+      { bild: "bilder/tag9-1.jpg", ort: [49.4133197, 11.0777777], datum: "2025-12-12" },
+      { bild: "bilder/tag9-2.jpg", ort: [49.4061920, 11.1713653], datum: "2025-10-11" },
+      { bild: "bilder/tag9-3.jpg", ort: [49.4437112, 11.0933945], datum: "2025-07-31" },
+      { bild: "bilder/tag9-4.jpg", ort: [49.4468147, 11.1180903], datum: "2025-07-15" },
+    ],
+    video: "videos/tag9.mp4",
+    videobild: "bilder/tag9-video.jpg",
+    videoEnde: "videos/tag9-ende.mp4",
+    videobildEnde: "bilder/tag9-ende-video.jpg",
+    buchstabe: "D",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {
