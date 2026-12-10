@@ -273,6 +273,27 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "D",
   },
 
+  10: {
+    typ: "playlist",
+    titel: "Laufschuhe an! 👟🎶",
+    gruppe: "Laufen gehen",
+    songDesTages: { titel: "Camilla", interpret: "YUNG SAINT PAUL", spotify: "4IgsV4j9x88UgXTiYSzMK5", cover: "11cbc2c7f2f2c44fcc9a4c11" },
+    zwischentitel: "Dazu noch ein paar Songs für unsere Laufrunden:",
+    songs: [
+      { titel: "Don't Stop Me Now", interpret: "Queen", spotify: "5T8EDUDqKcs6OSOwEsfqG7", cover: "7c39dd133836c2c1c87e34d6" },
+      { titel: "En nuit", interpret: "Videoclub", spotify: "2lrkXWzCJaXWJkAtBJB4Y1", cover: "3e96f255b298c63661bdb88e" },
+      { titel: "Wolken am Abend", interpret: "Carlo5", spotify: "3XuQOQdOwgYbtLj1BI9kmv", cover: "b746cbbd1b534dfd8b9f5941" },
+      { titel: "Angels Sippen Mashup", interpret: "Der Heimer, Symba, SDP", spotify: "2PY3iACMbiOw7r6tH9QjeP", cover: "67e31791c712349017c96e11" },
+    ],
+    tippText: "Tipp auf einen Song, dann geht er in Spotify auf.",
+    verweisTitel: "Deine Playlist",
+    verweisText: `Die neuen Songs findest du auch unten auf der Startseite in „Unsere Playlist“. 🎶`,
+    vorschaubild: "https://i.scdn.co/image/ab67616d00001e0211cbc2c7f2f2c44fcc9a4c11",
+    video: "videos/tag10.mp4",
+    videobild: "bilder/tag10-video.jpg",
+    buchstabe: "A",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {
