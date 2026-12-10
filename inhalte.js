@@ -294,6 +294,29 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "A",
   },
 
+  11: {
+    typ: "wordle",
+    titel: "Wordle",
+    text: `Neues Wort, neues Glück 😉 Diesmal suchst du wieder ein Wort mit 6 Buchstaben. Die Farben kennst du ja schon.`,
+    knopf: "Los geht's",
+    loesung: "GELATO",
+    tipps: [
+      "Gibt's in ganz vielen Sorten.",
+      "Am besten im Sommer, aber eigentlich geht's immer.",
+      "Es ist italienisch. 🇮🇹",
+    ],
+    extraWorte: ["GELATO", "GELATI", "APEROL", "SPRITZ", "SALUTE"],
+    richtigText: "Jaaa, Gelato! 💜 Buon appetito!",
+    story: {
+      titel: "Hier ein kleines Best-of:",
+      sekunden: 5,
+      bilder: ["bilder/tag11-1.jpg", "bilder/tag11-2.jpg", "bilder/tag11-3.jpg"],
+    },
+    video: "videos/tag11.mp4",
+    videobild: "bilder/tag11-video.jpg",
+    buchstabe: "T",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {
