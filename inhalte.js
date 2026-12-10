@@ -317,6 +317,20 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "T",
   },
 
+  12: {
+    typ: "gutschein",
+    // Langes Video läuft beim Öffnen, danach kommt die Gutschein-Karte (landet auch in der Wallet)
+    video: "videos/tag12.mp4",
+    videobild: "bilder/tag12-video.jpg",
+    vorschaubild: "bilder/tag12-video.jpg",
+    // Kurzes Video nach „Weiter“, nennt den Buchstaben
+    videoEnde: "videos/tag12-ende.mp4",
+    videobildEnde: "bilder/tag12-ende-video.jpg",
+    titel: "Ein Gelato mit mir",
+    text: `Gestern gesucht, heute verschenkt: ein Gelato zusammen, wann und wo du willst. 🍨💜`,
+    buchstabe: "E",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {
