@@ -331,6 +331,49 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "E",
   },
 
+  14: {
+    typ: "playlist",
+    titel: "Da waren wir aufm Konzert 🎤💜",
+    gruppe: "Da waren wir aufm Konzert",
+    songDesTages: { titel: "Paris Paris", interpret: "JBS", spotify: "5DCsBJ761OKZT9QAYljRB7", cover: "15f56c0e4fe0b6a28a399984" },
+    zwischentitel: "Und dazu die Songs von unseren Konzerten:",
+    konzerte: [
+      {
+        name: "Zartmann", datum: "Oktober 2024", ort: "Nürnberg Pop",
+        bild: "bilder/tag14-zartmann.jpg", video: "videos/tag14-zartmann.mp4", videobild: "bilder/tag14-zartmann-video.jpg",
+        songs: [
+          { titel: "meinen die uns", interpret: "Zartmann, Kasi, Aaron, antonius", spotify: "3AB4Fi1stxmdaO3XWlMLbp", cover: "3ec55548762440e710e114b5" },
+          { titel: "Rotkäppchen", interpret: "Zartmann, Drumla", spotify: "6JpaJctTqTob98rfmvHj3S", cover: "a07106edc53711ca519fd3ce" },
+          { titel: "Ein Anruf entfernt", interpret: "Zartmann", spotify: "3P6AwmBOJiVgbvj3IWixNp", cover: "fd732adad0b7f1920be7a3a7" },
+        ],
+      },
+      {
+        name: "01099", datum: "13. Dezember 2025", ort: "Kia Metropol Arena",
+        bild: "bilder/tag14-01099.jpg", video: "videos/tag14-01099.mp4", videobild: "bilder/tag14-01099-video.jpg",
+        songs: [
+          { titel: "25grad", interpret: "01099, Gustav, Kasi, antonius", spotify: "3WqXQTaG02tKFPxl5RZHI0", cover: "2fb9acc83d591b932e1fd2df" },
+          { titel: "Durstlöscher", interpret: "01099, Gustav, Zachi", spotify: "66H9SpTz8GgyBls1TNdZL6", cover: "38ce584f7d74873bbda07c73" },
+          { titel: "Leopard", interpret: "01099, Paul, Zachi", spotify: "66FCp1wKjmyMhe0j0U6zyy", cover: "d7663c4f0725ac4db47d848d" },
+        ],
+      },
+      {
+        name: "JBS", datum: "14. Mai 2026", ort: "Z-Bau",
+        bild: "bilder/tag14-jbs.jpg", video: "videos/tag14-jbs.mp4", videobild: "bilder/tag14-jbs-video.jpg",
+        songs: [
+          { titel: "Mondschein", interpret: "MilleniumKid, JBS, Nike Helena, nasskalt.", spotify: "2SNyAzc1Oh7BXXWKxsdQu9", cover: "a3d6c595d1ecb2fbd5fac617" },
+          { titel: "Unendlichkeit", interpret: "MilleniumKid, JBS", spotify: "5oUaUa8t6ld88QUCyYFb2H", cover: "b1416b0e4c26419e74bf386b" },
+        ],
+      },
+    ],
+    tippText: "Tipp auf einen Song, dann geht er in Spotify auf.",
+    verweisTitel: "Deine Playlist",
+    verweisText: `Die neuen Songs findest du auch unten auf der Startseite in „Unsere Playlist“. 🎶`,
+    vorschaubild: "https://i.scdn.co/image/ab67616d00001e0215f56c0e4fe0b6a28a399984",
+    video: "videos/tag14.mp4",
+    videobild: "bilder/tag14-video.jpg",
+    buchstabe: "N",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {

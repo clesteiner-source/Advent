@@ -78,6 +78,7 @@
     // Playlist
     zurPlaylist: "Zur Playlist",
     songDesTages: "Song des Tages",
+    konzertVideo: "▶ Video vom Konzert",
     playlistAnzahl: (n) => `${n} ${n === 1 ? "Song" : "Songs"}`,
   };
 
@@ -503,6 +504,7 @@
 
   // Video und Standbild schon vorher laden, damit beim Öffnen nichts schwarz bleibt
   const videoDatei = (i, phase) => (phase === "ende" ? i.videoEnde : i.video);
+  // phase "extra": zusätzliches Video (z. B. vom Konzert), danach einfach zurück zur Karte
   function videoQuelleSetzen(i, phase = "start") {
     const datei = videoDatei(i, phase);
     const ziel = new URL(datei, location.href).href;
@@ -577,6 +579,7 @@
     try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {}
     // Zweites Video: Buchstabe in den Tresor, Video schrumpft in die Karte
     if (vbPhase === "ende") { tresorSammeln(vbTag); nachVideoZeigen(vbTag, vbInhalt); return; }
+    if (vbPhase === "extra") { vb.classList.add("weg"); setTimeout(() => { vb.hidden = true; }, 450); return; }
     vb.classList.add("weg");
     setTimeout(() => { vb.hidden = true; }, 450);
     // Begrüßungsvideo eines Spiel-Türchens: danach kommt die Karte mit dem Spiel
@@ -1972,7 +1975,8 @@
   // ---------- Playlist ----------
   const coverUrl = (id, gross) => `https://i.scdn.co/image/ab67616d${gross ? "0000b273" : "00001e02"}${id}`;
   const spotifyUrl = (id) => `https://open.spotify.com/track/${id}`;
-  const alleSongs = (i) => (i.songDesTages ? [Object.assign({ desTages: true }, i.songDesTages)] : []).concat(i.songs || []);
+  const alleSongs = (i) => (i.songDesTages ? [Object.assign({ desTages: true }, i.songDesTages)] : []).concat(i.songs || [])
+    .concat(...(i.konzerte || []).map((k) => k.songs || []));
 
   // Cover mit Ersatz (lila Fläche mit Note), falls das Bild nicht lädt
   function coverBild(klasse, src, alt) {
@@ -2016,6 +2020,26 @@
       if (i.songs && i.songs.length) {
         if (i.zwischentitel) box.append(el("p", { class: "playlist-zwischen", text: i.zwischentitel }));
         box.append(el("div", { class: "song-liste" }, ...i.songs.map((s, n) => songZeile(s, n, true))));
+      }
+      if (i.konzerte && i.konzerte.length) {
+        if (i.zwischentitel) box.append(el("p", { class: "playlist-zwischen", text: i.zwischentitel }));
+        let n = 0;
+        i.konzerte.forEach((k) => {
+          const teil = el("div", { class: "konzert" },
+            el("p", { class: "gutschein-label konzert-kopf", text: [k.name, k.datum, k.ort].filter(Boolean).join(" · ") }),
+            k.bild ? el("img", { class: "konzert-foto", src: k.bild, alt: k.name, loading: "lazy" }) : null);
+          if (k.video) {
+            const v = el("button", { class: "btn btn-leise konzert-video", type: "button", text: TEXTE.konzertVideo });
+            v.addEventListener("click", () => {
+              const x = { video: k.video, videobild: k.videobild };
+              vollbildVorbereiten(x);
+              vollbildStarten(tag, x, "extra");
+            });
+            teil.append(v);
+          }
+          teil.append(el("div", { class: "song-liste" }, ...(k.songs || []).map((s) => songZeile(s, n++, true))));
+          box.append(teil);
+        });
       }
       if (i.tippText) box.append(el("p", { class: "playlist-tipp", text: i.tippText }));
       const w = el("button", { class: "btn weiter", type: "button", text: TEXTE.weiter });
