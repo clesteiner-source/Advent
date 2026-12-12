@@ -1868,7 +1868,7 @@
 
   // Immer gleich durcheinander: neue Buchstaben landen irgendwo dazwischen.
   // Feste Plätze pro Tag, so gewählt, dass an keinem Tag Teile der Lösung am Stück stehen.
-  const MISCH_PLATZ = { 2: 86, 3: 55, 4: 5, 6: 69, 7: 41, 8: 69.5, 9: 31, 10: 14, 11: 68.5, 12: 18, 14: 62, 15: 57, 17: 68.3, 18: 21, 19: 63, 20: 82, 21: 53, 22: 22, 23: 15 };
+  const MISCH_PLATZ = { 2: 86, 3: 55, 4: 5, 6: 69, 7: 41, 8: 69.5, 9: 31, 10: 14, 11: 68.5, 12: 18, 13: 62, 15: 57, 17: 68.3, 18: 21, 19: 63, 20: 82, 21: 53, 22: 22, 23: 15 };
   const mischWert = (t) => (t in MISCH_PLATZ ? MISCH_PLATZ[t] : ((t * 37) % 97));
 
   function tresorLeisteBauen() {
