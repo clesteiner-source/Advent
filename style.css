@@ -648,6 +648,11 @@ body[data-theme="foto"] .start {
 .mm-eintrag { margin: 0; }
 .mm-eintrag img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; display: block; }
 .mm-eintrag figcaption { font-size: 14px; font-weight: 600; text-align: center; margin-top: 4px; line-height: 1.25; }
+/* Viele Karten: 4 Spalten, kleinere Schrift, Trennung bei langen Wörtern */
+.mm-gross .mm-brett { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mm-gross .mm-titel { padding: 4px; font-size: 11.5px; line-height: 1.15; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+.mm-gross .mm-hinten { font-size: 20px; }
+.mm-schluss { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .mm-innen { transition: none; } }
 
 /* Konzert-Abschnitte im Playlist-Türchen (Tag 14) */

@@ -374,6 +374,50 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "N",
   },
 
+  14: {
+    typ: "memory",
+    titel: "Du bist mein(e) Lieblings-…",
+    text: `Memory, Runde 2 😉 Diesmal mit noch mehr Karten: zwei Runden mit je 10 Paaren. Zu jedem Foto gehört ein Wort. Tipp zwei Karten an. Passen sie zusammen, bleiben sie offen. 💜`,
+    knopf: "Los geht's",
+    // Zwei Runden à 10 Paare: Foto + Wort (Karten werden je Runde gemischt)
+    runden: [
+      [
+        { bild: "bilder/tag14-1.jpg", titel: "Videocall" },
+        { bild: "bilder/tag14-2.jpg", titel: "Paraguay-Abenteurerin" },
+        { bild: "bilder/tag14-3.jpg", titel: "Fahrradmaus" },
+        { bild: "bilder/tag14-4.jpg", titel: "HIMYM-Supporterin" },
+        { bild: "bilder/tag14-5.jpg", titel: "Mal-mehr-mal-weniger-Picky-Eaterin" },
+        { bild: "bilder/tag14-6.jpg", titel: "Chauffeurin" },
+        { bild: "bilder/tag14-7.jpg", titel: "London-Chaja" },
+        { bild: "bilder/tag14-8.jpg", titel: "Fußball-Ignoriererin" },
+        { bild: "bilder/tag14-9.jpg", titel: "Kerwa-Fränkin" },
+        { bild: "bilder/tag14-10.jpg", titel: "Vegönerin" },
+      ],
+      [
+        { bild: "bilder/tag14-11.jpg", titel: "Zimtschnecke" },
+        { bild: "bilder/tag14-12.jpg", titel: "Rothsee-Date" },
+        { bild: "bilder/tag14-13.jpg", titel: "Konzertpartnerin" },
+        { bild: "bilder/tag14-14.jpg", titel: "Match" },
+        { bild: "bilder/tag14-15.jpg", titel: "Beauty-Perle" },
+        { bild: "bilder/tag14-16.jpg", titel: "After-Run-Hilde-Date" },
+        { bild: "bilder/tag14-17.jpg", titel: "Beerpong-Teammate" },
+        { bild: "bilder/tag14-18.jpg", titel: "Zukunftsmusik" },
+        { bild: "bilder/tag14-19.jpg", titel: "Ice-Tigers-Ultra" },
+        { bild: "bilder/tag14-20.jpg", titel: "Gelato-Perle" },
+      ],
+    ],
+    zwischenText: "Runde 1 geschafft! 💜",
+    richtigText: "Alles gefunden! 💜",
+    uebersichtTitel: "Du bist mein(e) …",
+    uebersichtVorsilbe: "Lieblings-",
+    schlussText: "Dadurch hast du das Jahr zu meinem Lieblingsjahr gemacht 💜",
+    vorschaubild: "bilder/tag14-vorschau.jpg",
+    // Nur ein kurzes Begrüßungsvideo, danach direkt Hinweis 2
+    video: "videos/tag14.mp4",
+    videobild: "bilder/tag14-video.jpg",
+    hinweis: `Am Ende steht kein Wer und kein Was, sondern ein Wo.`,
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {

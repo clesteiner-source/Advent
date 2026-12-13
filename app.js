@@ -75,6 +75,8 @@
     // Memory
     mmPaare: (n, von) => `${n} von ${von} Paaren gefunden`,
     mmNochmal: "Nochmal spielen",
+    mmRunde: (n, von) => `Runde ${n} von ${von}`,
+    mmNaechste: "Nächste Runde",
     // Playlist
     zurPlaylist: "Zur Playlist",
     songDesTages: "Song des Tages",
@@ -583,7 +585,8 @@
     vb.classList.add("weg");
     setTimeout(() => { vb.hidden = true; }, 450);
     // Begrüßungsvideo eines Spiel-Türchens: danach kommt die Karte mit dem Spiel
-    if (hatEndVideo(vbInhalt)) {
+    // (auch ohne zweites Video, dann kommt Buchstabe/Hinweis nach dem Spiel)
+    if (hatEndVideo(vbInhalt) || SPIEL_TYPEN.includes(vbInhalt.typ)) {
       startGesehen.add(vbTag);
       schreib(SPEICHER.startGesehen, [...startGesehen]);
       karteZeigen(vbTag, vbInhalt);
@@ -1542,12 +1545,21 @@
 
   // ---------- Memory: Paare aus Titel + Foto ----------
   function memoryBauen(tag, i) {
-    const paare = i.paare || [];
-    const N = paare.length;
-    const box = el("div", { class: "eq mm" });
+    // Mehrere Runden möglich: runden: [[...], [...]] (sonst eine Runde aus paare)
+    const runden = (i.runden || [i.paare || []]).filter((r) => r.length);
+    const alle = runden.flat();
+    let paare = runden[0] || [];
+    let N = paare.length;
+    const box = el("div", { class: "eq mm" + (alle.length > 6 ? " mm-gross" : "") });
     const setze = (...k) => box.replaceChildren(...k.filter(Boolean));
-    const schluessel = `${SPEICHER.memory}-${tag}-${paare.map((p) => p.bild).join("|")}`;
-    const stand = Object.assign({ gestartet: false, ordnung: [], gefunden: [], fertig: false }, lies(schluessel, {}));
+    const schluessel = `${SPEICHER.memory}-${tag}-${alle.map((p) => p.bild).join("|")}`;
+    const stand = Object.assign({ gestartet: false, ordnung: [], gefunden: [], fertig: false, runde: 0, zwischen: false }, lies(schluessel, {}));
+    const rundeSetzen = () => {
+      if (!(stand.runde >= 0 && stand.runde < runden.length)) stand.runde = 0;
+      paare = runden[stand.runde];
+      N = paare.length;
+    };
+    rundeSetzen();
     const merken = () => schreib(schluessel, stand);
     const nachOben = () => { const k = $("#tuerchen-overlay .karte"); if (k) k.scrollTop = 0; };
     const knopf = (text, aktion, leise) => {
@@ -1583,7 +1595,9 @@
 
     function spielen() {
       const zaehler = el("p", { class: "wl-zaehler" });
-      const zaehlen = () => { zaehler.textContent = TEXTE.mmPaare(stand.gefunden.length, N); };
+      const zaehlen = () => {
+        zaehler.textContent = (runden.length > 1 ? TEXTE.mmRunde(stand.runde + 1, runden.length) + " · " : "") + TEXTE.mmPaare(stand.gefunden.length, N);
+      };
       const brett = el("div", { class: "mm-brett" });
       let offen = [];
       let sperre = false;
@@ -1616,9 +1630,14 @@
             [a, b].forEach((x) => x.karte.classList.add("mm-gefunden", "mm-pop"));
             zaehlen();
             if (stand.gefunden.length === N) {
-              stand.fertig = true; merken();
               sperre = true;
-              setTimeout(ende, reduziert ? 0 : 1100);
+              if (stand.runde < runden.length - 1) {
+                stand.zwischen = true; merken();
+                setTimeout(zwischen, reduziert ? 0 : 1100);
+              } else {
+                stand.fertig = true; merken();
+                setTimeout(ende, reduziert ? 0 : 1100);
+              }
             }
           }, reduziert ? 0 : 350);
         } else {
@@ -1634,21 +1653,35 @@
       setze(zaehler, brett, i.hilfe ? el("p", { class: "pz-hilfe", text: i.hilfe }) : null);
     }
 
+    // Zwischen zwei Runden: „Runde 1 geschafft“ + „Nächste Runde“
+    function zwischen() {
+      setze(
+        el("p", { class: "wl-zaehler", text: TEXTE.mmRunde(stand.runde + 1, runden.length) }),
+        el("p", { class: "eq-richtig pz-richtig", text: i.zwischenText || "" }),
+        knopf(TEXTE.mmNaechste, () => {
+          stand.runde++; stand.zwischen = false; rundeSetzen(); mischen(); merken(); spielen(); nachOben();
+        })
+      );
+      herzRegen(box);
+      nachOben();
+    }
+
     function ende() {
       const schonGespielt = gespielt.has(tag);
       const liste = el("div", { class: "mm-liste" },
-        ...paare.map((p) => el("figure", { class: "mm-eintrag" },
+        ...alle.map((p) => el("figure", { class: "mm-eintrag" },
           el("img", { src: p.bild, alt: "", loading: "lazy" }),
-          el("figcaption", { text: p.titel }))));
+          el("figcaption", { text: (i.uebersichtVorsilbe || "") + p.titel }))));
       setze(
         el("p", { class: "eq-richtig", text: i.richtigText || "" }),
         i.uebersichtTitel ? el("p", { class: "mm-ueber", text: i.uebersichtTitel }) : null,
         liste,
+        i.schlussText ? el("p", { class: "eq-richtig mm-schluss", text: i.schlussText }) : null,
         schonGespielt
           ? (hatStory ? knopf(TEXTE.eqStoryNochmal, () => storyZeigen(i.story, () => {})) : null)
           : knopf(TEXTE.weiter, () => (hatStory ? storyZeigen(i.story, fertig) : fertig())),
         schonGespielt && hatEndVideo(i) ? el("div", { class: "spiel-unten" }, videoNochmal("ende")) : null,
-        knopf(TEXTE.mmNochmal, () => { mischen(); stand.fertig = false; stand.gestartet = true; merken(); spielen(); nachOben(); }, true)
+        knopf(TEXTE.mmNochmal, () => { stand.runde = 0; stand.zwischen = false; rundeSetzen(); mischen(); stand.fertig = false; stand.gestartet = true; merken(); spielen(); nachOben(); }, true)
       );
       if (!schonGespielt) herzRegen(box);
       nachOben();
@@ -1656,6 +1689,7 @@
 
     requestAnimationFrame(() => {
       if (stand.fertig) ende();
+      else if (stand.zwischen) zwischen();
       else if (stand.gestartet) spielen();
       else einleitung();
     });
