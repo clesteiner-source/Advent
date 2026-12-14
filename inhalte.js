@@ -418,6 +418,46 @@ Bis gleich! Ich freu mich schon!`,
     hinweis: `Am Ende steht kein Wer und kein Was, sondern ein Wo.`,
   },
 
+  15: {
+    typ: "playlist",
+    titel: "Da waren wir aufm Konzert, Teil 2 🎤💜",
+    gruppe: "Da waren wir aufm Konzert",
+    songDesTages: { titel: "Friesenjung", interpret: "Ski Aggu, Joost, Otto Waalkes", spotify: "7b8Z1GU2plJy3aASZTiolF", cover: "1a3804c279594ebceecec4a2" },
+    zwischentitel: "Und dazu die Songs von unseren Konzerten:",
+    konzerte: [
+      {
+        name: "Ski Aggu",
+        songs: [
+          { titel: "Anders", interpret: "01099, Paul, Ski Aggu", spotify: "5TYmnScjaRecWuBqEaA7S5", cover: "856c63925f8df49af4c825ab" },
+          { titel: "Party Sahne", interpret: "Ski Aggu, Endzone, Ericson", spotify: "47gFO4wiq9rLJo9vz0DP3q", cover: "e434ea78e7af24c8ace193e4" },
+        ],
+      },
+      {
+        name: "Ritter Lean",
+        songs: [
+          { titel: "Bienenstich", interpret: "Ritter Lean", spotify: "2SFW9XquZLYdRgQmuK8IWv", cover: "83f7314d5045ae6a6e473e37" },
+          { titel: "Outfit Check", interpret: "Ritter Lean", spotify: "1SM6ss2QblSsTBJAyczfDN", cover: "9c0588ce8af3c3634d398483" },
+          { titel: "Dua Lipa", interpret: "Ritter Lean", spotify: "5K4ihcq7sw3imhegdvz5gU", cover: "891d06688c26073cc0d293d8" },
+        ],
+      },
+      {
+        name: "Provinz",
+        songs: [
+          { titel: "Walzer", interpret: "Provinz", spotify: "1We3jgIztlD2Tkb0yOoX4b", cover: "2d1fe9f7311b6ae59aad645a" },
+          { titel: "Fernweh", interpret: "Provinz", spotify: "1GxcjcnziJv8ewQrP1ojzU", cover: "4cd1bae322801731ad43abd9" },
+          { titel: "Diego Maradona", interpret: "Provinz", spotify: "0vOGbYyA5ktPzHQwZL8Ig7", cover: "c542359968197142832bb885" },
+        ],
+      },
+    ],
+    tippText: "Tipp auf einen Song, dann geht er in Spotify auf.",
+    verweisTitel: "Deine Playlist",
+    verweisText: `Die neuen Songs findest du auch unten auf der Startseite in „Unsere Playlist“. 🎶`,
+    vorschaubild: "https://i.scdn.co/image/ab67616d00001e021a3804c279594ebceecec4a2",
+    video: "videos/tag15.mp4",
+    videobild: "bilder/tag15-video.jpg",
+    buchstabe: "G",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {
