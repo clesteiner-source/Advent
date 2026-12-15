@@ -458,6 +458,28 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "G",
   },
 
+  16: {
+    typ: "puzzle",
+    titel: "Ride-Puzzle 🚲",
+    text: `Puzzle, Runde 2 😉 Heute wartet ein Foto von einer unserer Fahrradtouren auf dich. Du weißt ja: Tipp zwei Teile an, um sie zu tauschen, oder zieh ein Teil direkt an seinen Platz. 💜`,
+    knopf: "Los geht's",
+    // Ein Foto im Querformat (16:9), 7 × 4 = 28 Teile
+    puzzle: "bilder/tag16-puzzle.jpg",
+    verhaeltnis: 1440 / 811,
+    spalten: 7,
+    zeilen: 4,
+    hilfe: "Zwei Teile antippen = tauschen",
+    richtigText: "Geschafft! 💜",
+    vorschaubild: "bilder/tag16-vorschau.jpg",
+    // Kurzes Video zur Begrüßung, langes Video am Ende
+    video: "videos/tag16.mp4",
+    videobild: "bilder/tag16-video.jpg",
+    videoEnde: "videos/tag16-ende.mp4",
+    videobildEnde: "bilder/tag16-ende-video.jpg",
+    // Hinweis 3 für den Tresor
+    hinweis: `Du wirst eine Tasche brauchen.`,
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {
