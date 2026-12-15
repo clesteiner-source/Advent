@@ -480,6 +480,33 @@ Bis gleich! Ich freu mich schon!`,
     hinweis: `Du wirst eine Tasche brauchen.`,
   },
 
+  17: {
+    typ: "emojiquiz",
+    titel: "Emoji-Rätsel",
+    text: `Emoji-Rätsel, Runde 2 😉 Die Emojis kennst du ja schon. Mal sehen, ob du draufkommst!`,
+    knopf: "Los geht's",
+    frage: "Was versteckt sich dahinter?",
+    loesung: "Zoomania",
+    // Was sonst noch als richtig zählt (Groß/klein und kleine Tippfehler sind sowieso egal)
+    erlaubt: ["Zootopia", "Zoomania 2", "Zootopia 2", "Zoo Mania"],
+    // Erst schwer, dann leichter, dann Tipps
+    stufen: [
+      { emojis: "🏙️🐾🚓" },
+      { emojis: "🦥⏳📋", text: "Vielleicht jetzt?" },
+      { emojis: "🐰👮‍♀️🤝🦊", text: "Und jetzt?" },
+      { emojis: "🐰👮‍♀️🤝🦊", text: "Und jetzt?", tipp: "Kleiner Tipp: Es ist ein Animationsfilm." },
+      { emojis: "🐰👮‍♀️🤝🦊", text: "Und jetzt?", tipp: "Noch ein Tipp: Ein Hase will Polizistin werden. 🐰" },
+    ],
+    auswahlText: "Okay, okay … welcher Film war's?",
+    auswahl: ["Ice Age", "Zoomania", "Madagascar", "Der König der Löwen"],
+    richtigText: "Jaaa, Zoomania! 💜",
+    nachText: "Weißt du noch? Das war der erste Film, den wir zusammen geschaut haben!",
+    vorschaubild: "bilder/tag17-video.jpg",
+    video: "videos/tag17.mp4",
+    videobild: "bilder/tag17-video.jpg",
+    buchstabe: "T",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {

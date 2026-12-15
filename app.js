@@ -1048,6 +1048,7 @@
         emojis(s),
         el("p", { class: "eq-loesung", text: i.loesung || "" }),
         el("p", { class: "eq-richtig", text: i.richtigText || "" }),
+        i.nachText ? el("p", { class: "text eq-nach", text: i.nachText }) : null,
         schonGespielt
           ? (hatStory() ? knopf(TEXTE.eqStoryNochmal, () => storyZeigen(i.story, () => {})) : null)
           : knopf(TEXTE.weiter, () => (hatStory() ? storyZeigen(i.story, fertig) : fertig())),
