@@ -16,7 +16,7 @@
   const P = (typeof window.ADVENT_SPEICHER_PREFIX === "string" ? window.ADVENT_SPEICHER_PREFIX : "") + "advent-";
   const SPEICHER = {
     einstellungen: P + "einstellungen", offen: P + "offen", foto: P + "eigenes-foto",
-    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle", puzzle: P + "puzzle", memory: P + "memory", wallet: P + "wallet", playlist: P + "playlist",
+    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle", puzzle: P + "puzzle", memory: P + "memory", galgen: P + "galgen", wallet: P + "wallet", playlist: P + "playlist",
   };
 
   // Kurze Texte der Oberfläche
@@ -77,6 +77,8 @@
     mmNochmal: "Nochmal spielen",
     mmRunde: (n, von) => `Runde ${n} von ${von}`,
     mmNaechste: "Nächste Runde",
+    // Galgenmännchen
+    gmWeiterRaten: "Weiter raten",
     // Playlist
     zurPlaylist: "Zur Playlist",
     songDesTages: "Song des Tages",
@@ -168,7 +170,7 @@
   // Vorschau im geöffneten Türchen:
   // 1. "vorschaubild" aus inhalte.js, 2. sonst das Bild, 3. sonst ein Standbild aus dem Video,
   // 4. sonst ein Symbol passend zum Typ
-  const SPIEL_TYPEN = ["bildquiz", "emojiquiz", "wordle", "puzzle", "memory"];
+  const SPIEL_TYPEN = ["bildquiz", "emojiquiz", "wordle", "puzzle", "memory", "galgen"];
   const SYMBOLE = { playlist: "🎶", emojiquiz: "❓", nachricht: "♥", gutschein: "🎟️", raetsel: "❓", video: "▶", foto: "♥" };
   // Gezeichnete Mini-Karte mit 💜-Pin als Vorschaubild für das Bild-Quiz
   const KARTEN_VORSCHAU = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240">
@@ -202,13 +204,20 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240"><rect width="200" height="240" fill="#f6f1f8"/>${r}</svg>`;
   })());
 
+  // Galgenmännchen: 10 Striche, einer pro falschem Buchstaben
+  const GALGEN_TEILE = [
+    "M20 188 H150", "M48 188 V14", "M48 14 H134 M48 46 L80 14", "M134 14 V40",
+    "M134 40 a17 17 0 1 1 -0.1 0", "M134 74 V128", "M134 86 L110 108", "M134 86 L158 108", "M134 128 L114 162", "M134 128 L154 162",
+  ];
+  const GALGEN_VORSCHAU = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"><rect width="200" height="240" fill="#f6f1f8"/><g transform="translate(10 8)" fill="none" stroke="#7b3fa0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="${GALGEN_TEILE.slice(0, 7).join(" ")}"/><path d="M14 218 h24 M52 218 h24 M90 218 h24 M128 218 h24" stroke-width="5"/></g></svg>`);
+
   function innenFuellen(tuer, tag) {
     const i = TUERCHEN[tag];
     const innen = tuer.querySelector(".tuer-innen");
     if (!i || innen.dataset.gefuellt) return;
     innen.dataset.gefuellt = "1";
     const symbol = () => { innen.classList.remove("mit-bild"); innen.textContent = SYMBOLE[i.typ] || "♥"; };
-    const bild = i.vorschaubild || i.bild || (i.typ === "bildquiz" ? KARTEN_VORSCHAU : null) || (i.typ === "wordle" ? WORDLE_VORSCHAU : null);
+    const bild = i.vorschaubild || i.bild || (i.typ === "bildquiz" ? KARTEN_VORSCHAU : null) || (i.typ === "wordle" ? WORDLE_VORSCHAU : null) || (i.typ === "galgen" ? GALGEN_VORSCHAU : null);
     let medium;
     if (bild) {
       medium = el("img", { src: bild, alt: "", loading: "lazy", decoding: "async" });
@@ -684,6 +693,8 @@
       teile.push(puzzleBauen(tag, i));
     } else if (i.typ === "memory") {
       teile.push(memoryBauen(tag, i));
+    } else if (i.typ === "galgen") {
+      teile.push(galgenBauen(tag, i));
     } else if (i.typ === "playlist") {
       teile.push(playlistBauen(tag, i));
     } else if (i.typ === "raetsel") {
@@ -1316,6 +1327,159 @@
         schonGespielt && hatEndVideo(i) ? el("div", { class: "spiel-unten" }, videoNochmal("ende")) : null
       );
       if (gewonnen && !schonGespielt) herzRegen(box);
+      nachOben();
+    }
+
+    requestAnimationFrame(() => {
+      if (stand.fertig) ende();
+      else if (stand.gestartet) spielen();
+      else einleitung();
+    });
+    return box;
+  }
+
+  // ---------- Galgenmännchen ----------
+  function galgenBauen(tag, i) {
+    const wort = String(i.loesung || "").toUpperCase();
+    const MAX = GALGEN_TEILE.length;
+    const box = el("div", { class: "eq wl gm" });
+    const setze = (...k) => box.replaceChildren(...k.filter(Boolean));
+    const schluessel = `${SPEICHER.galgen}-${tag}-${wort}`;
+    // fehler = Striche am Galgen (fängt nach „Weiter raten“ wieder bei 0 an), geraten bleibt
+    const stand = Object.assign({ gestartet: false, geraten: [], fehler: 0, fertig: false, hilfen: 0 }, lies(schluessel, {}));
+    const hilfen = i.tipps || [];
+    const merken = () => schreib(schluessel, stand);
+    const nachOben = () => { const k = $("#tuerchen-overlay .karte"); if (k) k.scrollTop = 0; };
+    const knopf = (text, aktion, leise) => {
+      const k = el("button", { class: leise ? "btn btn-leise weiter" : "btn weiter", type: "button", text });
+      k.addEventListener("click", aktion);
+      return el("div", { class: "spiel-unten" }, k);
+    };
+    const videoNochmal = (phase) => {
+      const k = el("button", { class: "btn btn-leise nochmal", type: "button", text: TEXTE.videoNochmal });
+      k.addEventListener("click", () => videoAbspielen(tag, i, phase));
+      return k;
+    };
+    let tasteWeg = null;
+    const aufraeumen = () => { if (tasteWeg) { document.removeEventListener("keydown", tasteWeg); tasteWeg = null; } };
+
+    // Zeichnung: fehlende Striche sind unsichtbar
+    const NS = "http://www.w3.org/2000/svg";
+    const bild = document.createElementNS(NS, "svg");
+    bild.setAttribute("viewBox", "0 0 176 196");
+    bild.setAttribute("class", "gm-bild");
+    bild.setAttribute("aria-hidden", "true");
+    const striche = GALGEN_TEILE.map((d) => {
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", d);
+      p.setAttribute("pathLength", "1");
+      bild.append(p);
+      return p;
+    });
+    const malen = () => striche.forEach((p, n) => p.classList.toggle("da", n < stand.fehler));
+
+    const wortZeile = () => el("div", { class: "gm-wort", style: `--spalten:${wort.length}` },
+      ...[...wort].map((b) => el("span", { class: "gm-feld", text: stand.geraten.includes(b) ? b : "" })));
+
+    // 1. Einleitung
+    function einleitung() {
+      setze(
+        i.video ? videoNochmal("start") : null,
+        el("h2", { text: i.titel || "" }),
+        i.text ? el("p", { class: "text", text: i.text }) : null,
+        knopf(i.knopf || TEXTE.eqLos, () => { stand.gestartet = true; merken(); spielen(); nachOben(); })
+      );
+    }
+
+    // 2. Spielen
+    function spielen() {
+      const zeile = wortZeile();
+      const tastatur = el("div", { class: "wl-tastatur" });
+      const tasten = {};
+      const tastenMalen = () => stand.geraten.forEach((b) => {
+        if (!tasten[b]) return;
+        tasten[b].className = "wl-taste " + (wort.includes(b) ? "wl-g" : "wl-x");
+        tasten[b].disabled = true;
+      });
+      ["QWERTZUIOP", "ASDFGHJKL", "YXCVBNM"].forEach((r) => {
+        tastatur.append(el("div", { class: "wl-tasten-zeile" }, ...[...r].map((c) => {
+          const t = tasten[c] = el("button", { type: "button", class: "wl-taste", text: c });
+          t.addEventListener("click", () => druck(c));
+          return t;
+        })));
+      });
+      const verloren = el("div", { class: "gm-verloren" },
+        el("p", { class: "eq-tipp", text: i.verlorenText || "" }),
+        knopf(TEXTE.gmWeiterRaten, () => { stand.fehler = 0; merken(); malen(); zustand(); nachOben(); }));
+
+      // Tipps auf Wunsch, einer nach dem anderen
+      const hilfeBox = el("div", { class: "wl-hilfen" });
+      const hilfeKnopf = el("button", { type: "button", class: "btn btn-leise wl-hilfe-knopf" });
+      const hilfenMalen = () => {
+        hilfeBox.replaceChildren(...hilfen.slice(0, stand.hilfen).map((t, n) =>
+          el("p", { class: "eq-tipp" }, el("b", { text: TEXTE.wlTipp(n + 1) + " " }), t)));
+        hilfeKnopf.textContent = stand.hilfen ? TEXTE.wlNochEinTipp : TEXTE.wlTippHolen;
+        hilfeKnopf.hidden = stand.hilfen >= hilfen.length;
+      };
+      hilfeKnopf.addEventListener("click", () => { stand.hilfen++; merken(); hilfenMalen(); });
+
+      // Männchen fertig gemalt: Tastatur weg, Trost-Text und „Weiter raten“
+      function zustand() {
+        const haengt = stand.fehler >= MAX;
+        verloren.hidden = !haengt;
+        tastatur.hidden = hilfeBox.hidden = haengt;
+        if (haengt) hilfeKnopf.hidden = true; else hilfenMalen();
+      }
+
+      function druck(c) {
+        if (stand.fertig || stand.fehler >= MAX || stand.geraten.includes(c)) return;
+        stand.geraten.push(c);
+        if (wort.includes(c)) {
+          [...wort].forEach((b, n) => { if (b === c) { zeile.children[n].textContent = b; zeile.children[n].classList.add("wl-pop"); } });
+          if ([...wort].every((b) => stand.geraten.includes(b))) stand.fertig = true;
+        } else {
+          stand.fehler++;
+          malen();
+          zeile.classList.remove("eq-wackeln"); void zeile.offsetWidth; zeile.classList.add("eq-wackeln");
+        }
+        merken();
+        tastenMalen();
+        if (stand.fertig) { aufraeumen(); setTimeout(ende, reduziert ? 0 : 700); return; }
+        if (stand.fehler >= MAX) setTimeout(zustand, reduziert ? 0 : 700);
+      }
+
+      aufraeumen();
+      tasteWeg = (e) => {
+        if (!box.isConnected) { aufraeumen(); return; }
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (/^[a-zA-Z]$/.test(e.key)) druck(e.key.toUpperCase());
+      };
+      document.addEventListener("keydown", tasteWeg);
+
+      malen(); tastenMalen();
+      setze(bild, zeile, verloren, hilfeBox, tastatur, hilfen.length ? el("div", { class: "spiel-unten" }, hilfeKnopf) : null);
+      zustand();
+    }
+
+    // 3. Gelöst
+    function ende() {
+      const schonGespielt = gespielt.has(tag);
+      malen();
+      setze(
+        stand.fehler ? bild : null,
+        el("p", { class: "eq-loesung", text: i.loesungAnzeige || wort }),
+        el("p", { class: "eq-richtig", text: i.richtigText || "" }),
+        schonGespielt
+          ? (hatEndVideo(i) ? el("div", { class: "spiel-unten" }, videoNochmal("ende")) : null)
+          : knopf(TEXTE.weiter, () => (i.vorEndeText ? vorEnde() : spielEnde(tag, i)))
+      );
+      if (!schonGespielt) herzRegen(box);
+      nachOben();
+    }
+
+    // 4. Kleine Karte vor dem zweiten Video
+    function vorEnde() {
+      setze(el("h2", { class: "gm-vorende", text: i.vorEndeText }), knopf(TEXTE.weiterZumVideo, () => spielEnde(tag, i)));
       nachOben();
     }
 

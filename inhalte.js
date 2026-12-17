@@ -54,6 +54,9 @@ const TRESOR_TEXT = `Hier sammelst du deine Buchstaben. Mal schauen, für was di
 //  "extraWorte: [...]" lässt zusätzliche Wörter zu.
 //  "tipps: [...]" kann sie sich per Knopf einzeln holen.
 //
+//  Galgenmännchen: typ "galgen" mit "loesung", "tipps", "verlorenText" (wenn das
+//  Männchen hängt, danach darf sie weiterraten), "vorEndeText" (Karte vor "videoEnde").
+//
 //  Tresor: "buchstabe: "A"" legt nach dem zweiten Video einen Buchstaben in den
 //  Tresor, "hinweis: `...`" einen Hinweis. Verpasste Tage kommen am
 //  nächsten Tag automatisch dazu.
@@ -505,6 +508,29 @@ Bis gleich! Ich freu mich schon!`,
     video: "videos/tag17.mp4",
     videobild: "bilder/tag17-video.jpg",
     buchstabe: "T",
+  },
+
+  18: {
+    typ: "galgen",
+    titel: "Galgenmännchen",
+    text: `Heute suchst du ein Wort mit 10 Buchstaben. Tipp einen Buchstaben nach dem anderen an. Aber Achtung: Mit jedem falschen wächst das Galgenmännchen. 💜`,
+    knopf: "Los geht's",
+    loesung: "FILMEABEND",
+    loesungAnzeige: "Filmeabend",
+    tipps: [
+      "Geht am besten auf dem Sofa.",
+      "Snacks sind Pflicht.",
+      "Denk mal an das Türchen von gestern. 🐰",
+    ],
+    verlorenText: "Ups, das Männchen hängt! Von mir kriegst du aber noch eine Chance, und deine Buchstaben bleiben. 💜",
+    richtigText: "Jaaa, Filmeabend! 💜",
+    // Kurzes Video zur Begrüßung; nach dem Spiel erst die Karte, dann das Rutsch-Video
+    video: "videos/tag18.mp4",
+    videobild: "bilder/tag18-video.jpg",
+    vorEndeText: "Weil sonst ja nicht so viel Spannendes im Kalender war: Hier ein Clem beim Rutschen",
+    videoEnde: "videos/tag18-ende.mp4",
+    videobildEnde: "bilder/tag18-ende-video.jpg",
+    buchstabe: "H",
   },
 
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
