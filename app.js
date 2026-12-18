@@ -21,6 +21,7 @@
 
   // Kurze Texte der Oberfläche
   const TEXTE = {
+    bonusAbspielen: "Bonus-Video abspielen",
     weiterZumVideo: "▶ Weiter zum Video",
     videoNochmal: "▶ Video nochmal ansehen",
     aufloesung: "Auflösung zeigen",
@@ -514,7 +515,8 @@
   const vbLaden = $("#vollbild-laden");
 
   // Video und Standbild schon vorher laden, damit beim Öffnen nichts schwarz bleibt
-  const videoDatei = (i, phase) => (phase === "ende" ? i.videoEnde : i.video);
+  const videoDatei = (i, phase) => (phase === "ende" ? i.videoEnde : phase === "mitte" ? i.videoMitte : i.video);
+  // phase "mitte": zweites Video vor der Gutschein-Karte (nach der Karte mit "zwischenText")
   // phase "extra": zusätzliches Video (z. B. vom Konzert), danach einfach zurück zur Karte
   function videoQuelleSetzen(i, phase = "start") {
     const datei = videoDatei(i, phase);
@@ -524,7 +526,7 @@
       vbVideo.src = datei;
       vbVideo.load();
     }
-    const standbild = phase === "ende" ? i.videobildEnde : (i.videobild || i.vorschaubild);
+    const standbild = phase === "ende" ? i.videobildEnde : phase === "mitte" ? i.videobildMitte : (i.videobild || i.vorschaubild);
     if (standbild) {
       vbVideo.poster = standbild;
       vb.style.backgroundImage = `url("${standbild}")`;
@@ -593,6 +595,14 @@
     if (vbPhase === "extra") { vb.classList.add("weg"); setTimeout(() => { vb.hidden = true; }, 450); return; }
     vb.classList.add("weg");
     setTimeout(() => { vb.hidden = true; }, 450);
+    if (vbPhase === "mitte") {
+      startGesehen.add(vbTag);
+      schreib(SPEICHER.startGesehen, [...startGesehen]);
+      karteZeigen(vbTag, vbInhalt);
+      return;
+    }
+    // Gutschein mit Zwischenkarte: nach dem Begrüßungsvideo erst die Spannung, dann das zweite Video
+    if (vbInhalt.videoMitte && !startGesehen.has(vbTag)) { zwischenKarteZeigen(vbTag, vbInhalt); return; }
     // Begrüßungsvideo eines Spiel-Türchens: danach kommt die Karte mit dem Spiel
     // (auch ohne zweites Video, dann kommt Buchstabe/Hinweis nach dem Spiel)
     if (hatEndVideo(vbInhalt) || SPIEL_TYPEN.includes(vbInhalt.typ)) {
@@ -616,21 +626,37 @@
     vollbildStarten(tag, i, phase);
   }
 
-  // Spiel geschafft: Zoom-Sound, Karte fliegt weg, zweites Video. Ohne zweites Video gleich der Buchstabe.
-  function spielEnde(tag, i) {
-    gespielt.add(tag);
-    schreib(SPEICHER.gespielt, [...gespielt]);
-    if (!hatEndVideo(i)) { tresorSammeln(tag); abschlussZeigen(tag, i); return; }
+  // Karte fliegt weg, danach startet das Video der angegebenen Phase
+  function karteWegUndVideo(tag, i, phase) {
     ton.zoom();
-    vollbildVorbereiten(i, "ende");
+    vollbildVorbereiten(i, phase);
     const o = $("#tuerchen-overlay");
     o.classList.add("zoom-weg");
     setTimeout(() => {
       o.hidden = true;
       o.classList.remove("zoom-weg");
       karteEntfernen();
-      vollbildStarten(tag, i, "ende");
+      vollbildStarten(tag, i, phase);
     }, reduziert ? 0 : 520);
+  }
+
+  // Kleine Karte zwischen zwei Videos (z. B. „Trommelwirbel …“)
+  function zwischenKarteZeigen(tag, i) {
+    const c = $("#karte-inhalt");
+    c.innerHTML = "";
+    const w = el("button", { class: "btn weiter", type: "button", text: TEXTE.weiterZumVideo });
+    w.addEventListener("click", () => karteWegUndVideo(tag, i, "mitte"), { once: true });
+    c.append(el("p", { class: "tag-label", text: `${tag}. Dezember` }),
+      el("h2", { class: "gm-vorende", text: i.zwischenText || "" }), el("div", { class: "spiel-unten" }, w));
+    overlayOeffnen("#tuerchen-overlay");
+  }
+
+  // Spiel geschafft: Zoom-Sound, Karte fliegt weg, zweites Video. Ohne zweites Video gleich der Buchstabe.
+  function spielEnde(tag, i) {
+    gespielt.add(tag);
+    schreib(SPEICHER.gespielt, [...gespielt]);
+    if (!hatEndVideo(i)) { tresorSammeln(tag); abschlussZeigen(tag, i); return; }
+    karteWegUndVideo(tag, i, "ende");
   }
 
   vbVideo.addEventListener("ended", vollbildBeenden);
@@ -649,7 +675,7 @@
     const zuerst = hatEndVideo(i);
     if (i.video && !SPIEL_TYPEN.includes(i.typ)) {
       const nochmal = el("button", { class: "btn btn-leise nochmal", type: "button", text: TEXTE.videoNochmal });
-      nochmal.addEventListener("click", () => videoAbspielen(tag, i));
+      nochmal.addEventListener("click", () => videoAbspielen(tag, i, i.videoMitte ? "mitte" : "start"));
       teile.push(nochmal);
     } else if (i.bild) {
       teile.push(el("img", { src: i.bild, alt: i.titel || "", loading: "lazy" }));
@@ -679,6 +705,11 @@
         const w = el("button", { class: "btn", type: "button", text: TEXTE.weiter });
         // Mit zweitem Video: erst das Video, danach der Hinweis
         w.addEventListener("click", () => { if (hatEndVideo(i)) spielEnde(tag, i); else { tresorSammeln(tag); abschlussZeigen(tag, i); } });
+        knoepfe.append(w);
+      } else if (i.bonusVideo) {
+        // Später nochmal geöffnet: so kommt sie wieder zum Bonus-Video
+        const w = el("button", { class: "btn", type: "button", text: TEXTE.weiter });
+        w.addEventListener("click", () => { abschlussZeigen(tag, i); $("#tuerchen-overlay .karte").scrollTop = 0; });
         knoepfe.append(w);
       }
       if (knoepfe.childElementCount) teile.push(knoepfe);
@@ -2029,6 +2060,17 @@
       teile.push(el("h2", { text: i.titel }));
     }
     if (i.nachVideo) teile.push(el("p", { class: "text", text: i.nachVideo, style: "margin-top:14px" }));
+    // Bonus-Video unter dem Buchstaben, läuft im Vollbild und führt danach hierher zurück
+    if (i.bonusVideo) {
+      const b = el("button", { class: "bonus-video", type: "button", "aria-label": TEXTE.bonusAbspielen, style: `background-image:url("${i.bonusVideobild || ""}")` },
+        el("span", { text: "▶", "aria-hidden": "true" }));
+      b.addEventListener("click", () => {
+        const x = { video: i.bonusVideo, videobild: i.bonusVideobild };
+        vollbildVorbereiten(x);
+        vollbildStarten(tag, x, "extra");
+      });
+      teile.push(el("div", { class: "bonus" }, el("h2", { text: i.bonusText || "" }), b));
+    }
     const knoepfe = el("div", { class: "zeile abschluss-knoepfe" });
     if (i.buchstabe || i.hinweis) {
       const zt = el("button", { class: "btn", type: "button", text: TEXTE.zumTresor });

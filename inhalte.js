@@ -57,6 +57,9 @@ const TRESOR_TEXT = `Hier sammelst du deine Buchstaben. Mal schauen, für was di
 //  Galgenmännchen: typ "galgen" mit "loesung", "tipps", "verlorenText" (wenn das
 //  Männchen hängt, danach darf sie weiterraten), "vorEndeText" (Karte vor "videoEnde").
 //
+//  Gutschein extra: "zwischenText" + "videoMitte" (Karte und zweites Video vor dem
+//  Gutschein), "bonusText" + "bonusVideo" (Video unter dem Buchstaben).
+//
 //  Tresor: "buchstabe: "A"" legt nach dem zweiten Video einen Buchstaben in den
 //  Tresor, "hinweis: `...`" einen Hinweis. Verpasste Tage kommen am
 //  nächsten Tag automatisch dazu.
@@ -531,6 +534,23 @@ Bis gleich! Ich freu mich schon!`,
     videoEnde: "videos/tag18-ende.mp4",
     videobildEnde: "bilder/tag18-ende-video.jpg",
     buchstabe: "H",
+  },
+
+  19: {
+    typ: "gutschein",
+    // Kurzes Video → Karte mit „zwischenText“ → langes Video → Gutschein → Buchstabe + Bonus-Video
+    video: "videos/tag19.mp4",
+    videobild: "bilder/tag19-video.jpg",
+    vorschaubild: "bilder/tag19-video.jpg",
+    zwischenText: "Trommelwirbel …",
+    videoMitte: "videos/tag19-gutschein.mp4",
+    videobildMitte: "bilder/tag19-gutschein-video.jpg",
+    titel: "Ein Filmeabend mit mir",
+    text: `Du sagst nur, welchen Film. Um Snacks und alles andere kümmer ich mich. 💜`,
+    buchstabe: "D",
+    bonusText: "Kleiner Bonus:",
+    bonusVideo: "videos/tag19-bonus.mp4",
+    bonusVideobild: "bilder/tag19-bonus-video.jpg",
   },
 
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):

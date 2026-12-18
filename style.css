@@ -542,6 +542,10 @@ body[data-theme="foto"] .start {
   font-weight: 800; font-size: clamp(20px, 6vw, 26px); }
 .gm-verloren { margin-top: 14px; }
 .gm .wl-taste:disabled { cursor: default; }
+.bonus { margin-top: 26px; text-align: center; }
+.bonus-video { display: grid; place-items: center; width: min(62%, 220px); aspect-ratio: 9 / 16; margin: 10px auto 0; padding: 0; border: 0;
+  border-radius: 14px; background: #000 center / cover no-repeat; cursor: pointer; }
+.bonus-video span { display: grid; place-items: center; width: 58px; height: 58px; padding-left: 4px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 24px; }
 .gm-vorende { margin: 18px 0; line-height: 1.25; }
 @media (prefers-reduced-motion: reduce) { .gm-bild path.da { transition: none; } }
 
