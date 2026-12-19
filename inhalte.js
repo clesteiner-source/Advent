@@ -553,6 +553,36 @@ Bis gleich! Ich freu mich schon!`,
     bonusVideobild: "bilder/tag19-bonus-video.jpg",
   },
 
+  20: {
+    typ: "emojiquiz",
+    titel: "Emoji-Rätsel",
+    text: `Schönen 4. Advent! 💜 Emoji-Rätsel, Runde 3 😉 Du weißt ja, wie's geht.`,
+    knopf: "Los geht's",
+    frage: "Was versteckt sich dahinter?",
+    loesung: "St. Johann",
+    erlaubt: ["Sankt Johann", "Johann", "St. Johann im Pongau", "Alpendorf"],
+    // \n = neue Zeile (zwei Emoji-Reihen untereinander)
+    stufen: [
+      { emojis: "⛪🤙🏼🐓" },
+      { emojis: "⛪🤙🏼🐓\n✝️🪀🐓", text: "Vielleicht jetzt? Beide Reihen bedeuten dasselbe." },
+      { emojis: "⛪🤙🏼🐓\n✝️🪀🐓", text: "Vielleicht jetzt? Beide Reihen bedeuten dasselbe.", tipp: "Kleiner Tipp: Es ist ein Ort." },
+      { emojis: "⛪🤙🏼🐓\n✝️🪀🐓", text: "Vielleicht jetzt? Beide Reihen bedeuten dasselbe.", tipp: "Noch ein Tipp: Da gibt's Berge und ganz viel Schnee. ⛷️" },
+    ],
+    auswahlText: "Okay, okay … welcher Ort war's?",
+    auswahl: ["Ischgl", "St. Johann", "Sölden", "Kitzbühel"],
+    richtigText: "Jaaa, St. Johann! 💜",
+    nachText: "Ach, Skifahren mit dir war einfach ein Traum! 💜",
+    story: {
+      titel: "Hier ein kleines Best-of:",
+      sekunden: 5,
+      bilder: ["bilder/tag20-1.jpg", "bilder/tag20-2.jpg", "bilder/tag20-3.jpg", "bilder/tag20-4.jpg", "bilder/tag20-5.jpg", "bilder/tag20-6.jpg", "bilder/tag20-7.jpg", "bilder/tag20-8.jpg", "bilder/tag20-9.jpg", "bilder/tag20-10.jpg", "bilder/tag20-11.jpg", "bilder/tag20-12.jpg", "bilder/tag20-13.jpg", "bilder/tag20-14.jpg", "bilder/tag20-15.jpg"],
+    },
+    vorschaubild: "bilder/tag20-video.jpg",
+    video: "videos/tag20.mp4",
+    videobild: "bilder/tag20-video.jpg",
+    buchstabe: "B",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {

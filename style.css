@@ -475,7 +475,7 @@ body[data-theme="foto"] .start {
 /* ---------- Emoji-Rätsel ---------- */
 .eq { position: relative; }
 .eq-frage { font-size: 19px; font-weight: 600; text-align: center; margin: 4px 0 6px; }
-.eq-emojis { font-size: 54px; line-height: 1.25; text-align: center; margin: 10px 0 8px; letter-spacing: 6px; }
+.eq-emojis { font-size: 54px; line-height: 1.25; text-align: center; margin: 10px 0 8px; letter-spacing: 6px; white-space: pre-line; }
 .eq-tipps p, .eq-tipp { text-align: center; margin: 4px 0; }
 .eq-tipps p { font-size: 15px; opacity: .65; }
 .eq-tipp { font-size: 17px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--karte-akzent) 10%, transparent); }

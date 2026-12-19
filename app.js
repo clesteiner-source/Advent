@@ -56,7 +56,7 @@
     eqLos: "Los geht's",
     eqPlatzhalter: "Deine Antwort …",
     eqPruefen: "Prüfen",
-    eqNichtDrauf: "Komm nicht drauf",
+    eqNichtDrauf: "Komm nicht drauf (Tipp)",
     eqFalsch: "Knapp daneben, probier's nochmal!",
     eqStoryNochmal: "Best-of nochmal ansehen",
     // Wordle
