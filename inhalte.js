@@ -583,6 +583,26 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "B",
   },
 
+  21: {
+    typ: "playlist",
+    titel: "Deutsche Banger 🎶💜",
+    gruppe: "Deutsche Banger",
+    songDesTages: { titel: "Küss mich", interpret: "Ivo Martin", spotify: "5cKOROElbZXQHLdKKlJ7eJ", cover: "91db7b9d942bc14b92f77f88" },
+    zwischentitel: "Dazu noch ein paar deutsche Banger:",
+    songs: [
+      { titel: "Bella Napoli", interpret: "Roy Bianco & Die Abbrunzati Boys", spotify: "1W14FFFgsM0m6DUt3Tf6NP", cover: "0df83fcf9459f26c2e43e171" },
+      { titel: "Sommerregen", interpret: "JORIS", spotify: "0Ih5FShXa04ow6yMjQwvwT", cover: "158fb3cf298c7e6f349fe18c" },
+      { titel: "ZEIT, DASS SICH WAS DREHT", interpret: "$OHO BANI, Herbert Grönemeyer, Ericson", spotify: "1NifMX1JqCz9caJowG8dxq", cover: "0045eca48436bf6b19a4dcd0" },
+    ],
+    tippText: "Tipp auf einen Song, dann geht er in Spotify auf.",
+    verweisTitel: "Deine Playlist",
+    verweisText: `Die neuen Songs findest du auch unten auf der Startseite in „Unsere Playlist“. 🎶`,
+    vorschaubild: "https://i.scdn.co/image/ab67616d00001e0291db7b9d942bc14b92f77f88",
+    video: "videos/tag21.mp4",
+    videobild: "bilder/tag21-video.jpg",
+    buchstabe: "U",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {
