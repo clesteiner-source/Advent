@@ -603,6 +603,22 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "U",
   },
 
+  22: {
+    typ: "playlist",
+    // Fertige Playlist: zeigt alle Songs der Playlist-Türchen davor + Link zur ganzen Spotify-Playlist
+    komplett: true,
+    titel: "Unsere Playlist ist fertig! 🎶💜",
+    text: `35 Songs, ganz viel Wir. Ab heute gibt's alle zusammen in einer Playlist.`,
+    spotifyPlaylist: "https://open.spotify.com/playlist/6RmDqDe54nt0XDUWBnIcmX",
+    spotifyKnopf: "In Spotify öffnen",
+    zwischentitel: "Alle Songs auf einen Blick:",
+    tippText: "Tipp auf einen Song, dann geht er in Spotify auf.",
+    vorschaubild: "bilder/tag22-video.jpg",
+    video: "videos/tag22.mp4",
+    videobild: "bilder/tag22-video.jpg",
+    buchstabe: "P",
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {

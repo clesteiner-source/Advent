@@ -677,3 +677,8 @@ body[data-theme="foto"] .start {
 .konzert-kopf { margin: 0 0 8px; }
 .konzert-foto { display: block; width: 100%; max-height: 62vh; object-fit: cover; border-radius: 14px; }
 .konzert-video { display: block; width: 100%; margin: 10px 0 6px; }
+
+/* Fertige Playlist (Tag 22) */
+.playlist > .zeile { justify-content: center; margin: 14px 0 4px; }
+.playlist > .playlist-gruppe { margin-top: 14px; text-align: left; }
+.playlist-spotify { justify-content: center; }

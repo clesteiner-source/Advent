@@ -2245,6 +2245,7 @@
     const box = el("div", { class: "playlist" });
     function songsZeigen() {
       box.innerHTML = "";
+      if (i.komplett) { komplettZeigen(); return; }
       const d = i.songDesTages;
       if (i.titel) box.append(el("h2", { text: i.titel }));
       if (d) {
@@ -2286,6 +2287,36 @@
       const w = el("button", { class: "btn weiter", type: "button", text: TEXTE.weiter });
       w.addEventListener("click", () => { verweisZeigen(); $("#tuerchen-overlay .karte").scrollTop = 0; });
       box.append(el("div", { class: "spiel-unten" }, w));
+    }
+    // Fertige Playlist: alle Songs der bisherigen Playlist-Türchen + Link zu Spotify
+    function komplettZeigen() {
+      if (i.titel) box.append(el("h2", { text: i.titel }));
+      if (i.text) box.append(el("p", { class: "text", text: i.text }));
+      if (i.spotifyPlaylist) box.append(el("div", { class: "zeile" },
+        el("a", { class: "btn", href: i.spotifyPlaylist, target: "_blank", rel: "noopener", text: i.spotifyKnopf || "In Spotify öffnen" })));
+      if (i.zwischentitel) box.append(el("p", { class: "playlist-zwischen", text: i.zwischentitel }));
+      let n = 0;
+      Object.keys(TUERCHEN).map(Number).sort((a, b) => a - b)
+        .filter((t) => t < tag && TUERCHEN[t].typ === "playlist" && alleSongs(TUERCHEN[t]).length)
+        .forEach((t) => {
+          const g = TUERCHEN[t];
+          const gruppe = el("div", { class: "playlist-gruppe" },
+            el("p", { class: "gutschein-label", text: `${(g.gruppe || "").toUpperCase()} · ${t}. Dezember` }));
+          alleSongs(g).forEach((s) => gruppe.append(songZeile(s, n++)));
+          box.append(gruppe);
+        });
+      if (i.tippText) box.append(el("p", { class: "playlist-tipp", text: i.tippText }));
+      const knoepfe = el("div", { class: "spiel-unten" });
+      if (hatTresorInhalt(tag) && !gesammelt.has(tag)) {
+        const w = el("button", { class: "btn weiter", type: "button", text: TEXTE.weiter });
+        w.addEventListener("click", () => { gespielt.add(tag); schreib(SPEICHER.gespielt, [...gespielt]); playlistLeisteBauen(); tresorSammeln(tag); abschlussZeigen(tag, i); });
+        knoepfe.append(w);
+      } else {
+        const z = el("button", { class: "btn", type: "button", text: TEXTE.zurPlaylist });
+        z.addEventListener("click", () => zuUnten("#playlist-leiste"));
+        knoepfe.append(z);
+      }
+      box.append(knoepfe);
     }
     function verweisZeigen() {
       box.innerHTML = "";
@@ -2334,7 +2365,10 @@
     const liste = $("#playlist-liste");
     liste.innerHTML = "";
     let n = 0;
-    tage.forEach((t) => {
+    const komplett = tage.map((t) => TUERCHEN[t]).find((i) => i.komplett && i.spotifyPlaylist);
+    if (komplett) liste.append(el("div", { class: "zeile playlist-spotify" },
+      el("a", { class: "btn", href: komplett.spotifyPlaylist, target: "_blank", rel: "noopener", text: komplett.spotifyKnopf || "In Spotify öffnen" })));
+    tage.filter((t) => alleSongs(TUERCHEN[t]).length).forEach((t) => {
       const i = TUERCHEN[t];
       const gruppe = el("div", { class: "playlist-gruppe" + (playlistGesehen.has(t) ? "" : " frisch") },
         el("p", { class: "gutschein-label", text: `${(i.gruppe || "").toUpperCase()} · ${t}. Dezember` }));
