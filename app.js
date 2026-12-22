@@ -16,7 +16,7 @@
   const P = (typeof window.ADVENT_SPEICHER_PREFIX === "string" ? window.ADVENT_SPEICHER_PREFIX : "") + "advent-";
   const SPEICHER = {
     einstellungen: P + "einstellungen", offen: P + "offen", foto: P + "eigenes-foto",
-    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle", puzzle: P + "puzzle", memory: P + "memory", galgen: P + "galgen", wallet: P + "wallet", playlist: P + "playlist",
+    gespielt: P + "gespielt", startGesehen: P + "start-gesehen", tresorInfo: P + "tresor-info", tresor: P + "tresor", tresorNeu: P + "tresor-neu", bildquiz: P + "bildquiz", emojiquiz: P + "emojiquiz", wordle: P + "wordle", puzzle: P + "puzzle", memory: P + "memory", galgen: P + "galgen", hitster: P + "hitster", wallet: P + "wallet", playlist: P + "playlist",
   };
 
   // Kurze Texte der Oberfläche
@@ -80,6 +80,12 @@
     mmNaechste: "Nächste Runde",
     // Galgenmännchen
     gmWeiterRaten: "Weiter raten",
+    // Hitster (Zeitstrahl)
+    hiBild: (n, von) => `Bild ${n} von ${von}`,
+    hiPunkte: (n, von) => `${n} von ${von} richtig`,
+    hiRichtig: "Richtig! 💜",
+    hiFalsch: "Knapp daneben!",
+    hiNaechstes: "Nächstes Bild",
     // Playlist
     zurPlaylist: "Zur Playlist",
     songDesTages: "Song des Tages",
@@ -171,7 +177,7 @@
   // Vorschau im geöffneten Türchen:
   // 1. "vorschaubild" aus inhalte.js, 2. sonst das Bild, 3. sonst ein Standbild aus dem Video,
   // 4. sonst ein Symbol passend zum Typ
-  const SPIEL_TYPEN = ["bildquiz", "emojiquiz", "wordle", "puzzle", "memory", "galgen"];
+  const SPIEL_TYPEN = ["bildquiz", "emojiquiz", "wordle", "puzzle", "memory", "galgen", "hitster"];
   const SYMBOLE = { playlist: "🎶", emojiquiz: "❓", nachricht: "♥", gutschein: "🎟️", raetsel: "❓", video: "▶", foto: "♥" };
   // Gezeichnete Mini-Karte mit 💜-Pin als Vorschaubild für das Bild-Quiz
   const KARTEN_VORSCHAU = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="240" viewBox="0 0 200 240">
@@ -726,6 +732,8 @@
       teile.push(memoryBauen(tag, i));
     } else if (i.typ === "galgen") {
       teile.push(galgenBauen(tag, i));
+    } else if (i.typ === "hitster") {
+      teile.push(hitsterBauen(tag, i));
     } else if (i.typ === "playlist") {
       teile.push(playlistBauen(tag, i));
     } else if (i.typ === "raetsel") {
@@ -1886,6 +1894,148 @@
     requestAnimationFrame(() => {
       if (stand.fertig) ende();
       else if (stand.zwischen) zwischen();
+      else if (stand.gestartet) spielen();
+      else einleitung();
+    });
+    return box;
+  }
+
+  // ---------- Hitster: Bilder in den Zeitstrahl einsortieren ----------
+  function hitsterBauen(tag, i) {
+    // karten stehen in inhalte.js in der richtigen Reihenfolge (älteste zuerst)
+    const karten = i.karten || [];
+    const N = karten.length;
+    const box = el("div", { class: "eq hi" });
+    const setze = (...k) => box.replaceChildren(...k.filter(Boolean));
+    const schluessel = `${SPEICHER.hitster}-${tag}-${karten.map((k) => k.bild).join("|")}`;
+    // ordnung: gemischt, die erste Karte liegt schon offen. n: aktuelle Karte. ergebnis: null, solange sie noch nicht gelegt hat
+    const stand = Object.assign({ gestartet: false, ordnung: [], n: 1, richtig: 0, ergebnis: null, fertig: false }, lies(schluessel, {}));
+    const merken = () => schreib(schluessel, stand);
+    const karteEl = () => $("#tuerchen-overlay .karte");
+    const nachOben = () => { const k = karteEl(); if (k) k.scrollTop = 0; };
+    const knopf = (text, aktion, leise) => {
+      const k = el("button", { class: leise ? "btn btn-leise weiter" : "btn weiter", type: "button", text });
+      k.addEventListener("click", aktion);
+      return el("div", { class: "spiel-unten" }, k);
+    };
+    const videoNochmal = (phase) => {
+      const k = el("button", { class: "btn btn-leise nochmal", type: "button", text: TEXTE.videoNochmal });
+      k.addEventListener("click", () => videoAbspielen(tag, i, phase));
+      return k;
+    };
+    const mischen = () => {
+      const o = [...Array(N).keys()];
+      for (let n = N - 1; n > 0; n--) { const k = Math.floor(Math.random() * (n + 1)); [o[n], o[k]] = [o[k], o[n]]; }
+      Object.assign(stand, { ordnung: o, n: 1, richtig: 0, ergebnis: null, fertig: false });
+    };
+    if (!Array.isArray(stand.ordnung) || stand.ordnung.length !== N) mischen();
+    // Bild groß ansehen, nochmal tippen = zu
+    const gross = (src) => {
+      const g = el("div", { class: "hi-gross" }, el("img", { src, alt: "" }));
+      g.addEventListener("click", () => g.remove());
+      document.body.append(g);
+    };
+
+    function einleitung() {
+      setze(
+        i.video ? videoNochmal("start") : null,
+        el("h2", { text: i.titel || "" }),
+        i.text ? el("p", { class: "text", text: i.text }) : null,
+        knopf(i.knopf || TEXTE.eqLos, () => { stand.gestartet = true; merken(); spielen(); nachOben(); })
+      );
+    }
+
+    function spielen() {
+      const oben = el("div", { class: "hi-oben" });
+      const strahl = el("div", { class: "hi-strahl" });
+      setze(oben, strahl);
+
+      const zeichnen = () => {
+        const k = stand.ordnung[stand.n];
+        const gelegt = stand.ergebnis !== null;
+        // Oben: das aktuelle Bild, daneben Zähler bzw. Auflösung
+        const bild = el("button", { class: "hi-bild", type: "button", "aria-label": "Bild groß ansehen" }, el("img", { src: karten[k].bild, alt: "", draggable: "false" }));
+        bild.addEventListener("click", () => gross(karten[k].bild));
+        const gespieltBisher = stand.n - 1 + (gelegt ? 1 : 0);
+        const info = el("div", { class: "hi-info", "aria-live": "polite" },
+          el("p", { class: "hi-zaehler", text: TEXTE.hiBild(stand.n, N - 1) }),
+          gespieltBisher ? el("p", { class: "hi-punkte", text: TEXTE.hiPunkte(stand.richtig, gespieltBisher) }) : null);
+        if (gelegt) {
+          const w = el("button", { class: "btn hi-weiter", type: "button", text: stand.n < N - 1 ? TEXTE.hiNaechstes : TEXTE.weiter });
+          w.addEventListener("click", () => {
+            if (stand.n < N - 1) { stand.n++; stand.ergebnis = null; merken(); zeichnen(); }
+            else { stand.fertig = true; merken(); ende(); }
+          });
+          info.append(
+            el("p", { class: "hi-urteil" + (stand.ergebnis ? "" : " hi-daneben"), text: stand.ergebnis ? TEXTE.hiRichtig : TEXTE.hiFalsch }),
+            el("p", { class: "hi-name", text: karten[k].name }),
+            el("p", { class: "hi-datum", text: karten[k].datum }), w);
+        }
+        oben.replaceChildren(bild, info);
+
+        // Darunter: der Zeitstrahl mit Lücken zum Antippen
+        const liegt = stand.ordnung.slice(0, stand.n + (gelegt ? 1 : 0)).sort((x, y) => x - y);
+        const luecke = (g) => {
+          const b = el("button", { class: "hi-luecke", type: "button", "aria-label": "Hier einsortieren" }, el("span", { text: "+", "aria-hidden": "true" }));
+          b.addEventListener("click", () => legen(g));
+          return b;
+        };
+        const teile = [];
+        liegt.forEach((x, g) => {
+          if (!gelegt) teile.push(luecke(g));
+          teile.push(el("div", { class: "hi-zeile" + (gelegt && x === k ? (stand.ergebnis ? " hi-neu" : " hi-neu hi-neu-falsch") : "") },
+            el("img", { src: karten[x].bild, alt: "", draggable: "false" }),
+            el("div", {}, el("p", { class: "hi-name", text: karten[x].name }), el("p", { class: "hi-datum", text: karten[x].datum }))));
+        });
+        if (!gelegt) teile.push(luecke(liegt.length));
+        strahl.classList.toggle("hi-gelegt", gelegt);
+        strahl.replaceChildren(...teile);
+        // nächstes Bild schon mal laden
+        const nx = stand.ordnung[stand.n + 1];
+        if (nx !== undefined) new Image().src = karten[nx].bild;
+      };
+
+      function legen(g) {
+        if (stand.ergebnis !== null) return;
+        const k = stand.ordnung[stand.n];
+        const platz = stand.ordnung.slice(0, stand.n).filter((x) => x < k).length;
+        stand.ergebnis = g === platz;
+        if (stand.ergebnis) stand.richtig++;
+        merken();
+        zeichnen();
+        // die neue Karte unter dem festen Bereich in die Mitte holen
+        const neu = strahl.querySelector(".hi-neu"), karte = karteEl();
+        if (neu && karte) {
+          const kr = karte.getBoundingClientRect(), nr = neu.getBoundingClientRect(), kopf = oben.offsetHeight;
+          karte.scrollBy({ top: nr.top - kr.top - kopf - (kr.height - kopf - nr.height) / 2, behavior: reduziert ? "auto" : "smooth" });
+        }
+      }
+      zeichnen();
+    }
+
+    function ende() {
+      const schonGespielt = gespielt.has(tag);
+      const liste = el("div", { class: "hi-liste" }, ...karten.map((k) => {
+        const b = el("button", { class: "hi-karte", type: "button" },
+          el("img", { src: k.bild, alt: "", loading: "lazy" }),
+          el("span", { class: "hi-name", text: k.name }), el("span", { class: "hi-datum", text: k.datum }));
+        b.addEventListener("click", () => gross(k.bild));
+        return b;
+      }));
+      setze(
+        el("p", { class: "eq-richtig", text: i.richtigText || "" }),
+        el("p", { class: "hi-endstand", text: TEXTE.hiPunkte(stand.richtig, N - 1) }),
+        liste,
+        schonGespielt ? null : knopf(TEXTE.weiter, () => { if (!gespielt.has(tag)) spielEnde(tag, i); }),
+        schonGespielt && i.video ? el("div", { class: "spiel-unten" }, videoNochmal(hatEndVideo(i) ? "ende" : "start")) : null,
+        schonGespielt ? knopf(TEXTE.nochmalSpielen, () => { mischen(); stand.gestartet = true; merken(); spielen(); nachOben(); }, true) : null
+      );
+      if (!schonGespielt) herzRegen(box);
+      nachOben();
+    }
+
+    requestAnimationFrame(() => {
+      if (stand.fertig) ende();
       else if (stand.gestartet) spielen();
       else einleitung();
     });

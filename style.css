@@ -682,3 +682,39 @@ body[data-theme="foto"] .start {
 .playlist > .zeile { justify-content: center; margin: 14px 0 4px; }
 .playlist > .playlist-gruppe { margin-top: 14px; text-align: left; }
 .playlist-spotify { justify-content: center; }
+
+/* ============ Hitster (Zeitstrahl) ============ */
+.hi-oben { position: sticky; top: calc(-1 * var(--hi-rand, 0px)); z-index: 3; display: flex; gap: 14px; align-items: stretch; background: var(--karte-bg); padding: 10px 0 12px; border-bottom: 1.5px solid rgba(124, 77, 190, .25); }
+.hi-bild { flex: 0 0 auto; width: min(41%, 170px); padding: 0; border: 0; background: none; align-self: flex-start; }
+.karte .hi img { margin: 0; aspect-ratio: 3 / 4; object-fit: cover; }
+.hi-bild img { box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.hi-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.hi p { margin: 0; }
+.hi-zaehler { font-weight: 800; font-size: 18px; }
+.hi-punkte { font-size: 14px; opacity: .75; }
+.hi-urteil { font-weight: 800; font-size: 19px; color: #7c4dbe; padding-top: 8px; }
+.hi-daneben { color: var(--karte-akzent); }
+.hi-name { font-weight: 800; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.hi-datum { font-size: 14px; opacity: .8; }
+.hi-info .hi-weiter { margin-top: 10px; padding-left: 10px; padding-right: 10px; }
+.hi-strahl { position: relative; padding: 12px 0 8px; }
+.hi-strahl::before { content: ""; position: absolute; left: 26px; top: 20px; bottom: 20px; width: 3px; border-radius: 3px; background: rgba(124, 77, 190, .35); }
+.hi-zeile { position: relative; display: flex; gap: 14px; align-items: center; padding: 4px; border-radius: 12px; }
+.karte .hi-zeile img { width: 48px; height: 64px; border-radius: 8px; flex: 0 0 auto; }
+.hi-gelegt .hi-zeile { margin-bottom: 8px; }
+.hi-neu { background: rgba(124, 77, 190, .16); box-shadow: 0 0 0 2px #7c4dbe; animation: hi-rein .45s ease; }
+.hi-neu-falsch { background: rgba(179, 64, 90, .12); box-shadow: 0 0 0 2px var(--karte-akzent); }
+@keyframes hi-rein { from { transform: scale(.85); opacity: 0; } }
+.hi-luecke { position: relative; display: flex; align-items: center; width: 100%; height: 46px; padding: 0 0 0 10px; border: 0; background: none; color: #7c4dbe; }
+.hi-luecke span { width: 34px; height: 34px; line-height: 30px; border-radius: 50%; border: 2px solid #7c4dbe; background: var(--karte-bg); font-size: 22px; font-weight: 800; text-align: center; flex: 0 0 auto; }
+.hi-luecke::after { content: ""; flex: 1; margin-left: 8px; border-top: 2px dashed rgba(124, 77, 190, .45); }
+.hi-luecke:active span { background: #7c4dbe; color: #fff; }
+.hi-gross { position: fixed; inset: 0; z-index: 210; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .85); }
+.hi-gross img { max-width: 100%; max-height: 100%; border-radius: 14px; }
+.hi .hi-endstand { text-align: center; font-weight: 800; margin: 6px 0 16px; }
+.hi-liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
+.hi-karte { display: flex; flex-direction: column; padding: 0; border: 0; background: none; color: inherit; text-align: center; }
+.karte .hi-karte img { margin-bottom: 6px; }
+.hi-liste .hi-name { font-size: 13px; hyphens: auto; }
+.hi-liste .hi-datum { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .hi-neu { animation: none; } }

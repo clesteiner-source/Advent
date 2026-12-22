@@ -54,6 +54,8 @@ const TRESOR_TEXT = `Hier sammelst du deine Buchstaben. Mal schauen, für was di
 //  "extraWorte: [...]" lässt zusätzliche Wörter zu.
 //  "tipps: [...]" kann sie sich per Knopf einzeln holen.
 //
+//  Hitster: typ "hitster" mit "karten" (bild, name, datum) in richtiger Reihenfolge.
+//
 //  Galgenmännchen: typ "galgen" mit "loesung", "tipps", "verlorenText" (wenn das
 //  Männchen hängt, danach darf sie weiterraten), "vorEndeText" (Karte vor "videoEnde").
 //
@@ -617,6 +619,41 @@ Bis gleich! Ich freu mich schon!`,
     video: "videos/tag22.mp4",
     videobild: "bilder/tag22-video.jpg",
     buchstabe: "P",
+  },
+
+  23: {
+    typ: "hitster",
+    titel: "Unsere Geschichte 💜",
+    text: `Hitster, aber mit uns! Du siehst immer ein Bild und tippst dahin, wo es in unserer Geschichte hingehört.`,
+    knopf: "Los geht's",
+    // Karten in der richtigen Reihenfolge (älteste zuerst). Nur diese Reihenfolge zählt.
+    karten: [
+      { bild: "bilder/tag23-1.jpg", name: "USA", datum: "April 2024" },
+      { bild: "bilder/tag23-2.jpg", name: "Die Freundesgruppe bildet sich", datum: "Sommer 2024" },
+      { bild: "bilder/tag23-3.jpg", name: "Chillen bei/nach Christopher", datum: "15./16.04.25" },
+      { bild: "bilder/tag23-4.jpg", name: "Eure Geburtstagsfeier", datum: "24.05.25" },
+      { bild: "bilder/tag23-5.jpg", name: "Erstes Mal Laufen gehen", datum: "05.06.25" },
+      { bild: "bilder/tag23-7.jpg", name: "Der Pulli...", datum: "04.07.25" },
+      { bild: "bilder/tag23-8.jpg", name: "Die Nacht im Rathaus", datum: "11/12.07.25" },
+      { bild: "bilder/tag23-9.jpg", name: "Eine Woche heimlich", datum: "13-20.07.25" },
+      { bild: "bilder/tag23-10.jpg", name: "Luisengang", datum: "01/02.08.25" },
+      { bild: "bilder/tag23-11.jpg", name: "Brühli", datum: "16-18.08.25" },
+      { bild: "bilder/tag23-12.jpg", name: "Getrennter Sommer", datum: "August/September 25" },
+      { bild: "bilder/tag23-13.jpg", name: "Sorrent", datum: "14-20.09.25" },
+      { bild: "bilder/tag23-14.jpg", name: "Handball-Herbst/Winter", datum: "Oktober-Dezember 25" },
+      { bild: "bilder/tag23-15.jpg", name: "Weihnachtszeit ist Family Zeit", datum: "Dezember 25" },
+      { bild: "bilder/tag23-16.jpg", name: "Salzburg und Skifahren", datum: "01-05.01.26" },
+      { bild: "bilder/tag23-17.jpg", name: "Abi-Frühjahr", datum: "März bis Juni 26" },
+      { bild: "bilder/tag23-18.jpg", name: "Provinz plus Radeln", datum: "20-24.06.26" },
+      { bild: "bilder/tag23-19.jpg", name: "Abi Verleihung", datum: "26.06.26" },
+      { bild: "bilder/tag23-20.jpg", name: "London mit der Gang", datum: "27.06-02.07.26" },
+      { bild: "bilder/tag23-21.jpg", name: "Eher so n LDR Ding", datum: "ab August 26" },
+    ],
+    richtigText: "Das sind wir! 💜",
+    vorschaubild: "bilder/tag23-vorschau.jpg",
+    video: "videos/tag23.mp4",
+    videobild: "bilder/tag23-video.jpg",
+    buchstabe: "I",
   },
 
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
