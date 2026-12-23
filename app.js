@@ -241,6 +241,25 @@
     innen.classList.add("mit-bild");
   }
 
+  // Finale (Türchen 24): eigene Seite im Ordner finale/. Der Gutschein liegt in der Wallet, sobald das Ticket gelocht ist.
+  const finaleGelocht = () => (lies(P + "finale", null) || {}).gelocht === true;
+  function finaleAdresse(i) {
+    const q = new URLSearchParams();
+    if (TESTMODUS) q.set("test", "1");
+    if (params.get("datum")) q.set("datum", params.get("datum"));
+    if (P !== "advent-") q.set("p", P);
+    return i.seite + (q.size || String(q) ? `?${q}` : "");
+  }
+  // Große Dateien schon holen, solange sie noch auf dem Kalender ist
+  function finaleVorladen() {
+    const i = TUERCHEN[24];
+    if (!i || i.typ !== "finale" || !freigeschaltet(24)) return;
+    setTimeout(() => ["js/drei.js", "js/welt.js", "daten/stadt.json", "daten/haeuser.json", "clips/fotos.jpg", "ton/reise.mp3"]
+      .reduce((v, f) => v.then(() => fetch(i.seite + f).then((r) => r.blob())).catch(() => {}), Promise.resolve()), 1500);
+  }
+  let zumFinale = false;
+  addEventListener("pageshow", (e) => { if (e.persisted && zumFinale) location.reload(); });
+
   function tuerKlick(tag, tuer) {
     if (!freigeschaltet(tag)) {
       tuer.classList.remove("wackeln");
@@ -269,9 +288,11 @@
     }
     // Begrüßungsvideo läuft bei jedem Öffnen
     const istVideo = !!inhalt.video;
+    const istFinale = inhalt.typ === "finale";
     if (istVideo) vollbildVorbereiten(inhalt);
     // Beim ersten Mal erst die Tür aufgehen lassen, dann reinzoomen
-    reinZoomen(tuer, ersteMal ? 550 : 60, istVideo).then(() => {
+    reinZoomen(tuer, ersteMal ? 550 : 60, istVideo || istFinale).then(() => {
+      if (istFinale) { zumFinale = true; location.href = finaleAdresse(inhalt); return; }
       if (istVideo) vollbildStarten(tag, inhalt);
       else karteZeigen(tag, inhalt);
       portalAusblenden();
@@ -2303,7 +2324,8 @@
   // Ein Gutschein liegt drin, sobald das Türchen offen war (oder der Tag vorbei ist)
   function walletInhalt() {
     return Object.keys(TUERCHEN).map(Number).sort((a, b) => a - b)
-      .filter((t) => TUERCHEN[t].typ === "gutschein" && freigeschaltet(t) && (TESTMODUS || offen.has(t) || vorbei(t)));
+      .filter((t) => (TUERCHEN[t].typ === "gutschein" && freigeschaltet(t) && (TESTMODUS || offen.has(t) || vorbei(t)))
+        || (TUERCHEN[t].typ === "finale" && freigeschaltet(t) && (TESTMODUS || finaleGelocht())));
   }
 
   function walletBauen() {
@@ -2992,4 +3014,5 @@
   startbildschirm();
   installierenEinrichten();
   videoVorladen();
+  finaleVorladen();
 })();

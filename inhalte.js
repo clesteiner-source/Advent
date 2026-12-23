@@ -656,6 +656,15 @@ Bis gleich! Ich freu mich schon!`,
     buchstabe: "I",
   },
 
+  24: {
+    // Finale: eigene Seite im Ordner finale/. Titel und Text stehen danach in der Wallet.
+    typ: "finale",
+    seite: "finale/",
+    vorschaubild: "bilder/tag24-vorschau.jpg",
+    titel: "Date-Night in Budapest",
+    text: `Wir zwei, mit dem Interrail hin. 2 Plätze, nebeneinander. Datum: offen. Gepäck: 1 Tasche.`,
+  },
+
   // Beispiele zum Kopieren (die zwei Schrägstriche am Anfang entfernen):
   //
   // 2: {
